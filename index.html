@@ -2683,12 +2683,37 @@ function ProjectSelectScreen({user, onSelect}){
 /* ══════════════════════════════════════════════════════════════════
    SIDEBAR
    ══════════════════════════════════════════════════════════════════ */
+/* 3D models by project. A project gets the "3D Model" button when its name
+   contains the "match" word. To add another job, upload its model file next to
+   index.html and add a line here. */
+const PROJECT_MODELS = [
+  {match:'pronghorn', file:'pronghorn-3d-model.html', title:'Pronghorn Barn 3D model',
+   note:'For illustration only, not for construction. Drawn from structural sheets S101 and S201 dated 12/11/2025. Field verify all dimensions.'},
+];
+function projectModel(project){
+  const name=((project&&project.name)||'').toLowerCase();
+  return PROJECT_MODELS.find(m=>name.includes(m.match))||null;
+}
+function ModelView({model}){
+  return React.createElement('div',null,
+    React.createElement('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:6,flexWrap:'wrap',gap:8}},
+      React.createElement('div',{style:{fontSize:17,fontWeight:600}},model.title),
+      React.createElement('a',{href:model.file,target:'_blank',rel:'noopener',
+        style:{display:'inline-flex',alignItems:'center',gap:6,fontSize:13,fontWeight:500,color:'var(--accent-h)',textDecoration:'none'}},
+        React.createElement('i',{className:'ti ti-external-link',style:{fontSize:15}}),'Open full screen')),
+    React.createElement('div',{style:{fontSize:12,color:'var(--text2)',marginBottom:14}},model.note),
+    React.createElement('div',{className:'card',style:{overflow:'hidden'}},
+      React.createElement('iframe',{src:model.file,title:model.title,
+        style:{display:'block',width:'100%',height:'calc(100vh - 190px)',minHeight:480,border:0,background:'#fff'}})));
+}
+
 function Sidebar({view,setView,user,project,onSwitchProject,stats,submittals,allUsers,canReview}){
   const navItems=[
     {id:'dashboard', label:'Dashboard',     icon:'ti-layout-dashboard'},
     {id:'submit',    label:'New Submittal',  icon:'ti-upload'},
     {id:'log',       label:'Log',            icon:'ti-list',      badge:submittals.length},
     ...(canReview?[{id:'review', label:'Review', icon:'ti-clipboard-check', badge:stats.pending, badgeAccent:'var(--warn)'}]:[]),
+    ...(projectModel(project)?[{id:'model', label:'3D Model', icon:'ti-cube'}]:[]),
     {id:'team',      label:'Team',           icon:'ti-users',     badge:allUsers.filter(u=>!u.isAdmin).length},
     ...((user.isAdmin||user.role==='General Contractor')?[{id:'projects', label:'Projects', icon:'ti-folders'}]:[]),
     ...(user.isAdmin?[{id:'admin',    label:'Admin',    icon:'ti-shield'}]:[]),
@@ -4462,6 +4487,7 @@ function App(){
           onClickReview:s=>{setReviewTarget(s.id);setView('review');}}),
         view==='review'&&canReview&&React.createElement(ReviewView,{submittals:projectSubmittals,onReview:handleReview,scrollTo:reviewTarget,user}),
         view==='projects'&&(user.isAdmin||user.role==='General Contractor')&&React.createElement(ProjectsManageView,{allUsers,currentProject:selectedProject,onSwitchProject:()=>setSelectedProject(null)}),
+        view==='model'&&projectModel(selectedProject)&&React.createElement(ModelView,{model:projectModel(selectedProject)}),
         view==='team'&&React.createElement(TeamView,{allUsers,currentUser:user,currentProject:selectedProject}),
         view==='admin'&&user.isAdmin&&React.createElement(AdminPanel,{submittals,onSaveSubmittals:save}))),
     /* Profile modal */
