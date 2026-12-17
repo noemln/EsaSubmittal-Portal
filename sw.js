@@ -1,9 +1,9 @@
-/* ESA Submittal Portal — service worker
+/* ESA Submittal Portal ??? service worker
    - Pages (index.html, 3D model): network first, so updates show right away;
      the last copy is used when there is no signal.
    - Libraries, fonts and icons from the CDNs: cache first (they never change at a pinned version).
    - Never caches Firebase, Supabase, EmailJS or Microsoft traffic (live data and private files). */
-const VERSION = 'esa-portal-v1';
+const VERSION = 'esa-portal-v2';
 const SHELL = ['./', './index.html', './pronghorn-3d-model.html', './manifest.webmanifest',
                './icons/icon-192.png', './icons/icon-512.png'];
 const CDN_HOSTS = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
