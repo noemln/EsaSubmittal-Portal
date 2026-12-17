@@ -257,7 +257,7 @@ button,a,select,input,label,[role="button"]{touch-action:manipulation}
   .md-split .md-list > div:last-child{max-height:none !important}
   .md-split[data-sel="1"] .md-list{display:none}
   .md-split[data-sel="0"] .md-detail{display:none}
-  .model-frame{height:calc(100dvh - 56px - 96px - 120px) !important;min-height:380px !important}
+  .model-frame{height:calc(100dvh - 56px - 64px - 92px - env(safe-area-inset-bottom)) !important;min-height:380px !important}
 
   /* Pop-ups slide up from the bottom like a native sheet */
   .modal-bg{align-items:flex-end;padding:0;z-index:1300 !important}
@@ -3039,7 +3039,7 @@ function ProjectSelectScreen({user, onSelect}){
    contains the "match" word. To add another job, upload its model file next to
    index.html and add a line here. */
 const PROJECT_MODELS = [
-  {match:'pronghorn', file:'pronghorn-3d-model.html', title:'Pronghorn Barn 3D model',
+  {match:'pronghorn', file:'pronghorn-3d-model.html?v=2', title:'Pronghorn Barn 3D model',
    note:'For illustration only, not for construction. Drawn from structural sheets S101 and S201 dated 12/11/2025. Field verify all dimensions.'},
 ];
 function projectModel(project){
@@ -3047,16 +3047,38 @@ function projectModel(project){
   return PROJECT_MODELS.find(m=>name.includes(m.match))||null;
 }
 function ModelView({model}){
+  /* Full screen fills the whole window (works on iPhone too, where the browser has no real full screen for pages) */
+  const [fs,setFs]=React.useState(false);
+  const frame=React.useRef(null);
+  React.useEffect(()=>{
+    const onMsg=e=>{ if(frame.current&&e.source===frame.current.contentWindow&&e.data&&e.data.esaModel==='fullscreen') setFs(v=>!v); };
+    window.addEventListener('message',onMsg);
+    return ()=>window.removeEventListener('message',onMsg);
+  },[]);
+  React.useEffect(()=>{
+    const w=frame.current&&frame.current.contentWindow; if(w) w.postMessage({esaModelFs:fs},'*');
+    if(!fs) return;
+    document.body.style.overflow='hidden';
+    history.pushState({esaModelFs:1},'');
+    const onPop=()=>setFs(false), onKey=e=>{ if(e.key==='Escape') setFs(false); };
+    window.addEventListener('popstate',onPop); window.addEventListener('keydown',onKey);
+    return ()=>{ document.body.style.overflow=''; window.removeEventListener('popstate',onPop); window.removeEventListener('keydown',onKey);
+      if(history.state&&history.state.esaModelFs) history.back(); };
+  },[fs]);
   return React.createElement('div',null,
-    React.createElement('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:6,flexWrap:'wrap',gap:8}},
+    React.createElement('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10,flexWrap:'wrap',gap:8}},
       React.createElement('div',{style:{fontSize:17,fontWeight:600}},model.title),
-      React.createElement('a',{href:model.file,target:'_blank',rel:'noopener',
-        style:{display:'inline-flex',alignItems:'center',gap:6,fontSize:13,fontWeight:500,color:'var(--accent-h)',textDecoration:'none'}},
-        React.createElement('i',{className:'ti ti-external-link',style:{fontSize:15}}),'Open full screen')),
-    React.createElement('div',{style:{fontSize:12,color:'var(--text2)',marginBottom:14}},model.note),
-    React.createElement('div',{className:'card',style:{overflow:'hidden'}},
-      React.createElement('iframe',{className:'model-frame',src:model.file,title:model.title,allow:'fullscreen; xr-spatial-tracking',allowFullScreen:true,
-        style:{display:'block',width:'100%',height:'calc(100vh - 190px)',minHeight:480,border:0,background:'#fff'}})));
+      React.createElement('div',{style:{display:'flex',gap:8,alignItems:'center'}},
+        React.createElement('a',{href:model.file,target:'_blank',rel:'noopener',className:'desktop-only',
+          style:{display:'inline-flex',alignItems:'center',gap:6,fontSize:13,fontWeight:500,color:'var(--accent-h)',textDecoration:'none',padding:'0 6px'}},
+          React.createElement('i',{className:'ti ti-external-link',style:{fontSize:15}}),'New tab'),
+        React.createElement('button',{onClick:()=>setFs(true),
+          style:{display:'inline-flex',alignItems:'center',gap:6,minHeight:44,padding:'0 16px',fontSize:14,fontWeight:600,background:'var(--accent)',color:'#fff',border:'none',borderRadius:'var(--r)',cursor:'pointer'}},
+          React.createElement('i',{className:'ti ti-maximize',style:{fontSize:18}}),'Full screen'))),
+    React.createElement('div',{className:'card',style:fs?{position:'fixed',inset:0,zIndex:2000,borderRadius:0,border:0,margin:0,overflow:'hidden',background:'#fff'}:{overflow:'hidden'}},
+      React.createElement('iframe',{ref:frame,className:fs?'':'model-frame',src:model.file,title:model.title,allow:'fullscreen; xr-spatial-tracking',allowFullScreen:true,
+        onLoad:()=>{ const w=frame.current&&frame.current.contentWindow; if(w) w.postMessage({esaModelFs:fs},'*'); },
+        style:{display:'block',width:'100%',height:fs?'100%':'calc(100vh - 170px)',minHeight:fs?0:480,border:0,background:'#fff'}})));
 }
 
 function Sidebar({view,setView,user,project,onSwitchProject,stats,submittals,allUsers,canReview,onSwitchPortal,darkMode,setDarkMode,onProfile,onSignOut}){
