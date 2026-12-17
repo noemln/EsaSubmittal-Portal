@@ -1,25 +1,37 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pronghorn Barn 3D Model</title>
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>Pronghorn Barn 3D Model</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%}body{font:15px/1.4 Arial,Helvetica,sans-serif;color:#14222d;background:#f3f5f6;display:flex;height:100vh}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{font:15px/1.4 Arial,Helvetica,sans-serif;color:#14222d;background:#f3f5f6;display:flex;height:100vh;height:100dvh;overflow:hidden;-webkit-tap-highlight-color:transparent}
 aside{width:290px;flex:none;background:#fff;border-right:1px solid #cfd6db;overflow:auto;padding:18px 16px}
 h1{font-size:19px;margin:0 0 2px}aside p{margin:0 0 14px;color:#46545f;font-size:13px}h2{font-size:14px;margin:18px 0 6px}
 button{font:inherit}.v{display:block;width:100%;text-align:left;padding:8px 10px;margin:0 0 3px;border:1px solid transparent;border-radius:5px;background:none;cursor:pointer;color:inherit}.v:hover{background:#eef2f5}.v[aria-pressed=true]{background:#12344d;color:#fff}
 button:focus-visible,input:focus-visible{outline:3px solid #e08a3c;outline-offset:1px}
 label{display:flex;gap:9px;align-items:center;padding:4px 2px;cursor:pointer}i{width:14px;height:14px;border:1px solid #66727b;flex:none}
-main{flex:1;min-width:0;display:flex;flex-direction:column}#top{padding:12px 18px;background:#fff;border-bottom:1px solid #cfd6db}#top b{font-size:17px;display:block}
+main{flex:1;min-width:0;display:flex;flex-direction:column}#top{padding:10px 12px 10px 18px;background:#fff;border-bottom:1px solid #cfd6db;display:flex;align-items:center;gap:8px}#top .tt{flex:1;min-width:0}#top b{font-size:17px;display:block}
+.tb{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid #cfd6db;border-radius:9px;background:#fff;color:#14222d;cursor:pointer;flex:none}.tb:hover{background:#eef2f5}.tb:active{background:#e3e9ee}.tb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cmp,.grab,#d2{display:none}#scrim{display:none}.note{font-size:12px!important;color:#5b6670!important;margin-top:16px!important}
 #stage{flex:1;position:relative;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%}#ov{cursor:grab;touch-action:none}#ov:active{cursor:grabbing}
-footer{padding:8px 18px;font-size:13px;background:#fff;border-top:1px solid #cfd6db;color:#46545f}
-@media(max-width:760px){body{flex-direction:column}aside{width:auto;max-height:38vh;border:0;border-bottom:1px solid #cfd6db}}
+/* compact mode: phones, and full screen. The menu becomes a pull-up sheet so the model gets the whole screen. */
+body.compact .cmp{display:inline-flex}body.compact #d{display:none}
+body.compact aside{position:fixed;z-index:20;left:0;top:0;bottom:0;width:340px;max-width:88vw;box-shadow:6px 0 30px rgba(0,0,0,.18);transform:translateX(-105%);transition:transform .22s ease;border:0}
+body.compact.sheet aside{transform:none}body.compact.sheet #scrim{display:block;position:fixed;inset:0;z-index:19;background:rgba(10,20,30,.32)}
+body.compact #d2{display:block;font-size:13px;color:#46545f;margin:0 0 10px}
+@media(max-width:760px){body{flex-direction:column}
+ #top{padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top));padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));gap:6px}
+ #top b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.compact aside{top:auto;right:0;width:auto;max-width:none;max-height:74dvh;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.2);transform:translateY(105%);padding:6px 16px calc(18px + env(safe-area-inset-bottom))}
+ body.compact .grab{display:block;width:42px;height:5px;border-radius:3px;background:#cfd6db;margin:4px auto 12px}
+ .v{padding:11px 10px;min-height:44px}label{min-height:42px}}
 table{border-collapse:collapse;width:100%;font-size:14px}td{padding:4px 2px;border-bottom:1px solid #e1e6e9}td:last-child{text-align:right;font-weight:600}</style></head><body>
-<aside><h1>Pronghorn Barn</h1><p>New roof and CMU gable walls</p>
+<div id="scrim"></div><aside id="menu"><div class="grab"></div><h1>Pronghorn Barn</h1><p>New roof and CMU gable walls</p><p id="d2"></p>
 <h2 style="margin-top:0">Views</h2><div id="views"></div>
 <h2>Show or hide</h2><div id="layers"></div>
 <h2>Hardware count</h2><table id="cnt"></table>
-<p style="margin-top:14px">Drag to turn. Scroll to zoom. Right-drag to slide. Click a view to reset.</p></aside>
-<main><div id="top"><b id="t"></b><span id="d"></span></div><div id="stage"><canvas id="cv"></canvas><canvas id="ov"></canvas></div>
-<footer>For illustration only, not for construction. Drawn from structural sheets S101 and S201 dated 12/11/2025. Field verify all dimensions.<span id="mode"></span></footer></main>
+<p style="margin-top:14px" id="help">Drag to turn. Scroll to zoom. Right-drag to slide. Click a view to reset.</p>
+<p class="note">For illustration only, not for construction. Drawn from structural sheets S101 and S201 dated 12/11/2025. Ceiling and soffit per Protech bid of 12/4/2026. Field verify all dimensions.<span id="mode"></span></p></aside>
+<main><div id="top"><button class="tb cmp" id="mb" aria-label="Views and layers" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="tt"><b id="t"></b><span id="d"></span></div><button class="tb" id="pv" aria-label="Previous view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button class="tb" id="nx" aria-label="Next view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button class="tb" id="fs" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div><div id="stage"><canvas id="cv"></canvas><canvas id="ov"></canvas></div>
+</main>
 <script>/**
  * @license
  * Copyright 2010-2022 Three.js Authors
@@ -1184,7 +1196,7 @@ function rod(n,x,z,y0,y1,r){if(vis(x))prism(n,[0,1,2,3,4,5].map(i=>[x+Math.cos(i
 const NOEDGE={nail:1,bolt:1};
 function flush(){for(const n in B){const A=B[n];const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(A.u,2));g.computeVertexNormals();
   const m=new THREE.Mesh(g,mat(n));m.name=n;m.castShadow=n!=='ground'&&!n.endsWith('T');m.receiveShadow=true;root.add(m);
-  if(A.e.length){const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.Float32BufferAttribute(A.e,3));const l=new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:n==='galv'?0x3c4650:0x33291c,transparent:true,opacity:n==='metal'?.22:n==='osb'?.5:n==='pale'?.3:.48}));l.name='e_'+n;root.add(l)}}B={}}
+  if(A.e.length){const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.Float32BufferAttribute(A.e,3));const l=new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:n==='galv'?0x3c4650:0x33291c,transparent:true,opacity:n==='metal'?.22:n==='ceil'?.28:n==='osb'?.5:n==='pale'?.3:.48}));l.name='e_'+n;root.add(l)}}B={}}
 
 // ---- roof geometry ----
 const DJ=11.875*IN, D8=7.25*IN, FT=1.125*IN;
@@ -1244,9 +1256,12 @@ function framing(){
    [[HW-.75,HW-.02],[TAIL+.02,TAIL+.6],[.02,.37]].forEach(f=>[-1,1].forEach(q=>{const a=so(x+q*.1875*IN,x+q*.8125*IN);px('fill',strip(f[0],f[1],FT,DJ-FT,s),a[0],a[1]);N.fill++}));
    px('lum',strip(TAIL,EAVE-W2,0,D8,s),x+IN,x+IN+W2)});
   [[X1,1],[X2,-1]].forEach(q=>{const a=so(q[0],q[0]+q[1]*LV),b=so(q[0]+q[1]*LV,q[0]+q[1]*2*LV);px('lvl',strip(.01,HW,0,DJ,s),a[0],a[1]);px('lvl',strip(TAIL,EAVE,0,D8,s),b[0],b[1])});
-  // blocking at the wall, between joists, and the 7/16" OSB skin outside it
-  const bay=[X1+2*LV].concat(JX.flatMap(x=>[x-IN,x+IN+W2]),[X2-2*LV]);for(let i=0;i<bay.length;i+=2)if(bay[i+1]-bay[i]>.1){px('blk',strip(HW-FT,HW,0,DJ-.02,s),bay[i],bay[i+1]);px('blk',strip(.03,.32,0,W2,s),bay[i],bay[i+1],true)}
-  px('osb',[[s*HW,BRG],[s*(HW+.4375*IN),BRG],[s*(HW+.4375*IN),T(HW)-D8*k0],[s*HW,T(HW)-D8*k0]],X1,X2,false);
+  // S201/1: 1-1/8" BC rim board blocking (an OSB product) at the wall line between joists,
+  // and 7/16" OSB on its outside face, from the top of the plate up to the roof sheathing (no lip over the plate or block)
+  const bay=[X1+2*LV].concat(JX.flatMap(x=>[x-IN,x+IN+W2]),[X2-2*LV]),zo=HW+.4375*IN,pt=BRG+W2;
+  for(let i=0;i<bay.length;i+=2)if(bay[i+1]-bay[i]>.1){px('osb',strip(HW-FT,HW,0,DJ-.02,s),bay[i],bay[i+1]);px('blk',strip(.03,.32,0,W2,s),bay[i],bay[i+1],true);
+   px('osb',[[s*HW,T(HW)-D8*k0],[s*zo,T(zo)-D8*k0],[s*zo,T(zo)-.01],[s*HW,T(HW)-.01]],bay[i],bay[i+1],false)}
+  px('osb',[[s*HW,pt],[s*zo,pt],[s*zo,T(zo)-D8*k0],[s*HW,T(HW)-D8*k0]],X1,X2,false);
   px('lum',strip(EAVE-W2,EAVE,0,D8,s),X1+2*LV,X2-2*LV);
   [0,1].forEach(e=>{const f=x=>e?LEN-x:x,R=(a,b)=>so(f(a),f(b)),P=(n,g,a,b,ed)=>{const r=R(a,b);px(n,g,r[0],r[1],ed)};
    P('lvl',strip(7.5,EAVE,0,D8,s),-OH,-OH+LV);P('lum',strip(0,7.5,0,D8,s),-OH,-OH+W2);P('lvl',strip(EAVE-LV,EAVE,0,D8,s),-OH+LV,X1);
@@ -1320,7 +1335,12 @@ function vent(x,z){const y=T(z)+.1,g=new THREE.Group(),c=new THREE.Mesh(new THRE
  const b=new THREE.Mesh(new THREE.SphereGeometry(.77,24,12),mat('vent'));b.scale.y=.62;b.position.set(x,y+1.05,z);g.add(c,f,b);
  for(let i=0;i<20;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(.78,.018,3,9,Math.PI),mat('dark'));r.rotation.set(0,i/20*Math.PI*2,-Math.PI/2,'YXZ');r.scale.set(.63,1,1);r.position.copy(b.position);g.add(r)}
  g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});root.add(g)}
-function ceiling(){const a=DJ+1.5*IN;[1,-1].forEach(s=>{px('ceil',strip(.35,HW-WT,a,a+.04,s),WT,LEN-WT,false);px('ceil',strip(HW+.05,EAVE-.15,D8+.44*IN,D8+.9*IN,s),-OH,LEN+OH,false);px('ceil',strip(0,HW,D8+.44*IN,D8+.9*IN,s),-OH+.15,0,false);px('ceil',strip(0,HW,D8+.44*IN,D8+.9*IN,s),LEN,LEN+OH-.15,false)})}
+// Protech bid 12/4/2026: UNA-CLAD UC-500 flush metal panels, 12" wide, run from the ridge/wall out to the eave
+function ceiling(){const a=DJ+1.5*IN,b=D8+.44*IN,c=D8+.9*IN,g=.004;[1,-1].forEach(s=>{
+ for(let x=WT;x<LEN-WT-.01;x++)px('ceil',strip(.35,HW-WT,a,a+.04,s),x+g,Math.min(x+1,LEN-WT)-g,true);
+ for(let x=-OH;x<LEN+OH-.01;x++)px('ceil',strip(HW+.05,EAVE-.15,b,c,s),x+g,Math.min(x+1,LEN+OH)-g,true);
+ for(let z=0;z<HW-.01;z++){const q=strip(z+g,Math.min(z+1,HW)-g,b,c,s);px('ceil',q,-OH+.15,0,true);px('ceil',q,LEN,LEN+OH-.15,true)}
+ const zo=HW+.4375*IN,zt=zo+.03;px('ceil',[[s*zo,BRG-.03],[s*zt,BRG-.03],[s*zt,T(zt)-b*k0],[s*zo,T(zo)-b*k0]],0,LEN,true)})}
 
 function build(){if(root){scene.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose()})}root=new THREE.Group();B={};K=0;N={h3:0,lus:0,hu7:0,fgtr:0,titen:0,bolt:0,rod:0,ab:0,tb60:0,tb75:0,fill:0,clip:0,jamb:0};const o=S.on;
  if(o.exist)existing();if(o.cmu)cmu();if(o.door)garage();if(o.exist)jambs();if(o.frame)framing();if(o.hw)hardware();roofLayers();if(o.ceil)ceiling();flush();scene.add(root);if(soft)soft.load(root)}
@@ -1378,7 +1398,7 @@ const VIEWS=[
 {n:'Where every clip and hanger goes',d:'Each dot is one connector on S101 and S201. The wood is faded so the dots stand out.',on:{exist:1,cmu:1,frame:1,hw:1},map:1,flat:1,cam:[24,74,54],to:[34,8,1],
  L:()=>[[[31,T(17),17],'Blue: '+N.h3+' H3 hurricane clips',-60,235],[[X1,T(-9.7),-9.7],'Red: '+N.lus+' LUS28 hangers',-150,-210],[[-3.8,T(21.5),21.5],'Purple: '+N.hu7+' HU7 hangers at the corners',60,105],[[X2,T(17),17],'Green: '+N.fgtr+' FGTR tie-downs',90,130]]},
 {n:'H3 clip at the side wall',d:'One H3 hurricane clip ties every I-joist to the new plate. Seen from inside the barn. Detail 1 on S201.',on:fr,xr:[9.35,13.6],flat:1,cam:[9.0,11.15,14.6],to:[10.75,10.35,17.1],fov:46,
- L:()=>[[[11-IN,BRG+.27,17.06],'Simpson H3: (4) nails in the joist, (4) in the plate',-130,260],[[11-.07,T(16.95)-.55,16.95],'5/8" web filler, both sides',-30,-330],[[10,BRG+.2,HW-WT/2],'5/8" rod with 3x3 washer, 48" on center',110,190],[[10.3,T(17.55)-.6,HW-FT],'1-1/8" blocking',-260,-190],[[11-.02,T(15.6)-.5,15.6],'I-joist, LVL flanges and OSB web',120,-230],[[9.9,9.4,HW-WT],'Existing CMU',-160,90]]},
+ L:()=>[[[11-IN,BRG+.27,17.06],'Simpson H3: (4) nails in the joist, (4) in the plate',-130,260],[[11-.07,T(16.95)-.55,16.95],'5/8" web filler, both sides',-30,-330],[[10,BRG+.2,HW-WT/2],'5/8" rod with 3x3 washer, 48" on center',110,190],[[10.3,T(17.55)-.6,HW-FT],'1-1/8" BC rim board blocking (OSB)',-260,-190],[[11-.02,T(15.6)-.5,15.6],'I-joist, LVL flanges and OSB web',120,-230],[[9.9,9.4,HW-WT],'Existing CMU',-160,90]]},
 {n:'H3 clips at the ridge',d:'Each I-joist is clipped to the 2x ledgers on both sides of the existing steel beam. Detail 4 on S201.',on:{exist:1,frame:1,hw:1},xr:[8.4,13.6],flat:1,cam:[6.5,13.75,2.5],to:[9.4,14.6,0],fov:42,
  L:()=>[[[9-IN,T(.29)-DJ*k0+.15,.25],'Simpson H3 on each side',-260,150],[[9-.07,T(.2)-.45,.2],'5/8" web filler',-230,-130],[[10.6,beamTop()-.15,.29],'2x ledger, (2) TB1460S screws at 32"',190,190],[[8.4,beamTop()-.25,0],'Existing steel ridge beam',-110,240],[[8.6,T(.3)-.1,.3],'2x blocking',-160,-90]]},
 {n:'FGTR tie-down at the LVL',d:'Four of these, one at each end of the two 11-7/8" LVL beams, hold the roof to the block. Detail 2 on S201.',on:{exist:1,cmu:1,frame:1,hw:1},flat:1,cam:[8.2,10.5,13.3],to:[5.15,10.0,17],fov:46,
@@ -1400,7 +1420,11 @@ const VIEWS=[
 {n:'Close-up: roof at the side wall',d:'How the joist, plate and overhang meet the existing wall. Matches detail 1 on S201.',on:{exist:1,frame:1,hw:1,osb:1,und:1,metal:1,ceil:1},xr:[8.2,12.2],flat:1,cam:[-2,12.2,24],to:[9.6,9.9,17.6],fov:36,
  L:()=>[[[8.95,T(14.6)-.5,14.6],'11-7/8" I-joist',-250,-70],[[9.15,T(19.8)-.3,19.8],'2x8 tail, 4\'-0" overhang',60,210],[[8.2,10.06,17.3],'New 2x8 plate with 5/8" rods at 48"',-300,130],[[8.2,9,17.4],'Existing CMU wall',-220,150],[[8.4,T(18.2)+.1,18.2],'OSB, ice and water shield, metal',-130,-240],[[8.2,T(EAVE)-.3,EAVE],'2x8 rim board',130,-120]]},
 {n:'Inside, looking up',d:'Standing in the drive aisle looking west, with the ceiling panels left off.',on:{exist:1,cmu:1,door:1,frame:1,hw:1,osb:1},cam:[25,5,11],to:[0,11.6,-.5],fov:62,
- L:()=>[[[.7,12.4,-3.5],'New CMU gable wall',-130,130],[[.7,10.7,6],'New lintel',-90,120],[[14,beamTop()-.2,0],'Existing ridge beam',190,130],[[13,T(6)-.9,6],'I-joists',-230,-60]]}
+ L:()=>[[[.7,12.4,-3.5],'New CMU gable wall',-130,130],[[.7,10.7,6],'New lintel',-90,120],[[14,beamTop()-.2,0],'Existing ridge beam',190,130],[[13,T(6)-.9,6],'I-joists',-230,-60]]},
+{n:'Metal ceiling, inside',d:'Protech bid 12/4/2026: UC-500 flush metal panels, 12" wide, 24 ga, hidden fasteners, under the joists.',on:{exist:1,cmu:1,door:1,frame:1,hw:1,osb:1,ceil:1},cam:[25,5,11],to:[0,11.6,-.5],fov:62,
+ L:()=>[[[12,T(7)-(DJ+1.6*IN)*k0,7],'UC-500 flush metal ceiling panels, 12" wide',-200,-150],[[12,T(-8)-(DJ+1.6*IN)*k0,-8],'Panels run from the ridge down to the wall',-60,150],[[.7,10.7,6],'New lintel',-90,120]]},
+{n:'Metal soffit at the eave',d:'Protech bid 12/4/2026: the same UC-500 flush panels close in the 4\'-0" overhang under the 2x8 tails.',on:all,cam:[27,7.2,25.5],to:[34,10.1,18.8],fov:55,
+ L:()=>[[[33,T(19.6)-(D8+.9*IN)*k0,19.6],'UC-500 metal soffit panels, 12" wide',-170,230],[[38,T(EAVE)-.3,EAVE],'24 ga fascia and gutter',120,-170],[[42,BRG+.15,HW+.05],'Trim closes the soffit to the wall',160,150]]}
 ];
 
 // ---- labels drawn over the 3D picture ----
@@ -1425,7 +1449,7 @@ function moving(){if(pend)return;pend=requestAnimationFrame(()=>{pend=0;paint(.4
 let sync=()=>{},onMode=()=>{};
 function goSoft(){const c=cvs.cloneNode();cvs.replaceWith(c);cvs=c;renderer=null;soft=new Soft(c);onMode(true)}
 function init(cv,ov,forceSoft,mode){cvs=cv;onMode=mode||onMode;textures();scene=new THREE.Scene();scene.background=new THREE.Color(0xf3f5f6);camera=new THREE.PerspectiveCamera(40,1,.05,900);
- scene.add(new THREE.HemisphereLight(0xffffff,0xb9b2a4,.62));const s=sun=new THREE.DirectionalLight(0xfff4e2,.62);s.position.set(0,75,70);s.target.position.set(34,0,0);s.castShadow=true;s.shadow.mapSize.set(4096,4096);Object.assign(s.shadow.camera,{left:-60,right:60,top:50,bottom:-50,near:10,far:220});s.shadow.bias=-.0004;s.shadow.normalBias=.03;scene.add(s,s.target);
+ scene.add(new THREE.HemisphereLight(0xffffff,0xb9b2a4,.62));const s=sun=new THREE.DirectionalLight(0xfff4e2,.62);s.position.set(0,75,70);s.target.position.set(34,0,0);s.castShadow=true;const sm=matchMedia('(pointer:coarse)').matches?2048:4096;s.shadow.mapSize.set(sm,sm);Object.assign(s.shadow.camera,{left:-60,right:60,top:50,bottom:-50,near:10,far:220});s.shadow.bias=-.0004;s.shadow.normalBias=.03;scene.add(s,s.target);
  const f=new THREE.DirectionalLight(0xffffff,.22);f.position.set(-60,20,-50);scene.add(f);const f2=new THREE.DirectionalLight(0xffffff,.16);f2.position.set(120,25,-20);scene.add(f2);const f3=new THREE.DirectionalLight(0xffffff,.1);f3.position.set(10,-40,10);scene.add(f3);
  let ok=false;if(!forceSoft){try{const p=document.createElement('canvas');const op={failIfMajorPerformanceCaveat:true};ok=!!(p.getContext('webgl2',op)||p.getContext('webgl',op))}catch(e){}}
  if(ok)try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -1434,7 +1458,7 @@ function init(cv,ov,forceSoft,mode){cvs=cv;onMode=mode||onMode;textures();scene=
  over=ov;octx=ov.getContext('2d');ctl=new THREE.OrbitControls(camera,ov);ctl.enableDamping=false;ctl.maxDistance=220;ctl.minDistance=.6;ctl.addEventListener('change',moving)}
 let last=[800,600,1];
 function resize(w,h,r){last=[w,h,r];if(soft)soft.size(Math.round(w*Math.min(r,1.25)),Math.round(h*Math.min(r,1.25)));else{renderer.setPixelRatio(r);renderer.setSize(w,h,false)}over.width=Math.round(w*r);over.height=Math.round(h*r);camera.aspect=w/h;lens()}
-function lens(){const f=(VIEWS[cur].fov||40)*Math.PI/360,a=camera.aspect,b=5/3;camera.fov=Math.atan(Math.tan(f)*(a<b?b/a:1))*360/Math.PI;camera.updateProjectionMatrix()}
+function lens(){const f=(VIEWS[cur].fov||40)*Math.PI/360,a=camera.aspect,b=5/3;camera.fov=Math.atan(Math.tan(f)*(a<b?Math.pow(b/a,Math.min(1,.35+.5*a)):1))*360/Math.PI;/* tall phone screens: zoom in rather than leave the barn tiny */camera.updateProjectionMatrix()}
 window.Barn={S,VIEWS,init,setView,rebuild,draw,resize,get cur(){return cur},get soft(){return!!soft},set sync(f){sync=f},labels(v){labelsOn=v;draw()},
  counts(){const o=S.on,p=S.peel,x=S.xr,m=S.map;S.on={exist:1,frame:1,hw:1,osb:1};S.peel=S.map=false;S.xr=[-500,560];build();const r=Object.assign({},N);S.on=o;S.peel=p;S.xr=x;S.map=m;return r},
  tris(){let t=0;root.traverse(o=>{if(o.isMesh)t+=o.geometry.attributes.position.count/3});return t},
@@ -1442,12 +1466,24 @@ window.Barn={S,VIEWS,init,setView,rebuild,draw,resize,get cur(){return cur},get 
 })();
 </script>
 <script>
-(function(){const $=i=>document.getElementById(i),L=[['exist','Existing walls and posts','#d9d8d2'],['cmu','New CMU and lintels','#6fa8d6'],['rebar','Steel inside the block','#b3261e'],['door','New garage doors','#d9cfb8'],['frame','Roof framing','#d8b06a'],['hw','Clips, hangers and bolts','#c9d2d9'],['osb','OSB sheathing','#d9b57c'],['und','Ice and water shield','#3f4a55'],['metal','Metal roof, gutter, vents','#e3dccb'],['ceil','Metal ceiling and soffit','#eee8da']];
+(function(){const $=i=>document.getElementById(i),L=[['exist','Existing walls and posts','#d9d8d2'],['cmu','New CMU and lintels','#6fa8d6'],['rebar','Steel inside the block','#b3261e'],['door','New garage doors','#d9cfb8'],['frame','Roof framing','#d8b06a'],['hw','Clips, hangers and bolts','#c9d2d9'],['osb','OSB sheathing','#d9b57c'],['und','Ice and water shield','#3f4a55'],['metal','Metal roof, gutter, vents','#e3dccb'],['ceil','UC-500 metal ceiling and soffit','#eee8da']];
 try{Barn.init($('cv'),$('ov'),/soft/.test(location.search+location.hash),s=>{$('mode').textContent=s?' Graphics acceleration is off in this browser, so this is the simpler drawing mode.':''})}catch(e){$('t').textContent='This browser could not start the 3D view.';$('d').textContent='Use the PDF of the views instead. ('+e.message+')';return}
-Barn.VIEWS.forEach((v,i)=>{const b=document.createElement('button');b.className='v';b.textContent=(i+1)+'. '+v.n;b.onclick=()=>Barn.setView(i);$('views').append(b)});
+const B=document.body,mq=matchMedia('(max-width:760px)'),inFrame=window.parent!==window,canFS=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);let pfs=false;
+const sheet=o=>{B.classList.toggle('sheet',o);$('mb').setAttribute('aria-expanded',o)};
+const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement)||pfs;
+const mode=()=>{B.classList.toggle('compact',mq.matches||isFS());if(!B.classList.contains('compact'))sheet(false);const f=isFS();$('fs').setAttribute('aria-label',f?'Exit full screen':'Full screen');$('fs').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(f?'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')+'"/></svg>'};
+$('fs').hidden=!(canFS||inFrame);
+$('fs').onclick=()=>{if(canFS&&!pfs){const d=document,e=d.documentElement;if(isFS())(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(e.requestFullscreen||e.webkitRequestFullscreen).call(e);if(r&&r.catch)r.catch(()=>inFrame&&parent.postMessage({esaModel:'fullscreen'},'*'))}}else if(inFrame)parent.postMessage({esaModel:'fullscreen'},'*')};
+addEventListener('message',e=>{if(e.source===parent&&e.data&&'esaModelFs' in e.data){pfs=!!e.data.esaModelFs;mode()}});
+['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,mode));mq.addEventListener?mq.addEventListener('change',mode):mq.addListener(mode);
+$('mb').onclick=()=>sheet(!B.classList.contains('sheet'));$('scrim').onclick=()=>sheet(false);addEventListener('keydown',e=>{if(e.key==='Escape')sheet(false)});
+const go=d=>Barn.setView((Barn.cur+d+Barn.VIEWS.length)%Barn.VIEWS.length);$('pv').onclick=()=>go(-1);$('nx').onclick=()=>go(1);
+if(matchMedia('(pointer:coarse)').matches)$('help').textContent='One finger to turn. Pinch to zoom. Two fingers to slide. Tap a view to reset.';
+mode();
+Barn.VIEWS.forEach((v,i)=>{const b=document.createElement('button');b.className='v';b.textContent=(i+1)+'. '+v.n;b.onclick=()=>{Barn.setView(i);sheet(false)};$('views').append(b)});
 L.forEach(l=>{const e=document.createElement('label');e.innerHTML='<input type="checkbox"><i style="background:'+l[2]+'"></i>'+l[1];const c=e.firstChild;c.dataset.k=l[0];c.onchange=()=>{Barn.S.on[l[0]]=c.checked?1:0;Barn.rebuild()};$('layers').append(e)});
 const e=document.createElement('label');e.innerHTML='<input type="checkbox" checked><i style="background:#12344d"></i>Labels';e.firstChild.onchange=x=>Barn.labels(x.target.checked);$('layers').append(e);
-Barn.sync=()=>{const v=Barn.VIEWS[Barn.cur];$('t').textContent=v.n;$('d').textContent=v.d;[...$('views').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===Barn.cur));document.querySelectorAll('[data-k]').forEach(c=>c.checked=!!Barn.S.on[c.dataset.k]);Barn.draw()};
-const fit=()=>{const s=$('stage');if(!s.clientWidth||!s.clientHeight)return;Barn.resize(s.clientWidth,s.clientHeight,Math.min(devicePixelRatio||1,2));Barn.draw()};
+Barn.sync=()=>{const v=Barn.VIEWS[Barn.cur];$('t').textContent=(Barn.cur+1)+'. '+v.n;$('d').textContent=v.d;$('d2').textContent=v.d;[...$('views').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===Barn.cur));document.querySelectorAll('[data-k]').forEach(c=>c.checked=!!Barn.S.on[c.dataset.k]);Barn.draw()};
+const fit=()=>{const s=$('stage');if(!s.clientWidth||!s.clientHeight)return;Barn.resize(s.clientWidth,s.clientHeight,Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.75:2));Barn.draw()};
 fit();Barn.setView(0);const n=Barn.counts();$('cnt').innerHTML=[['H3 hurricane clips',n.h3],['LUS28 hangers',n.lus],['HU7 hangers',n.hu7],['FGTR tie-downs',n.fgtr],['1/2" through bolts',n.bolt],['5/8" web fillers',n.fill],['Plate rods, side walls',n.rod],['Anchor bolts, gables',n.ab]].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');Barn.setView(0);new ResizeObserver(fit).observe($('stage'))})();
 </script></body></html>
