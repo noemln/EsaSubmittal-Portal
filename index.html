@@ -2,49 +2,54 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"/>
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="ESA Portal"/>
+<meta name="format-detection" content="telephone=no"/>
 <title>ESA Construction – Submittal Portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin/>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.5.0/tabler-icons.min.css"/>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.5.0/dist/tabler-icons.min.css"/>
 <!-- Firebase -->
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<!-- Microsoft Authentication Library -->
-<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.28.0/lib/msal-browser.min.js"></script>
-<script>
-  /* Normalize: msal-browser@3.x exposes PublicClientApplication under
-     window.msalBrowser; older alcdn builds expose it under window.msal.
-     We always write to window.msal so the rest of the code is unchanged. */
-  if(typeof msal==='undefined' && typeof msalBrowser!=='undefined') window.msal=msalBrowser;
-</script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" integrity="sha384-ajMUFBUFMCyjh8uxJg6bkGcKe9RTolyjwbxB3yES0QQMenP3Oztj/W9vA2SJPcIh" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js" integrity="sha384-xD1t9dGSVKobUztxDkv6xUI0H4AnFz0NxwlgDJJ7FDlblG9xxr1Z9iauCZuJYj6p" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js" integrity="sha384-f6/UpzjTjIXASlp20cArQsaRh1EvHVJd5kegy/gYR9W2D0a32TnEqUEiW4Zm/5O0" crossorigin="anonymous"></script>
+<!-- Excel, PDF, email and Microsoft sign-in libraries load only when first used (see loadLib) -->
 <style>
 /* ── Reset & base ── */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
   --bg:#f5f4f0;--surface:#fff;--surface2:#fafaf8;
   --border:#e4e2dc;--border2:#cdcbc4;
-  --text:#18170f;--text2:#64625a;--text3:#9e9b93;
-  --accent:#5b9bd5;--accent-h:#4a87c0;--accent-light:#eaf3fb;--accent-mid:#7db0e0;
+  --text:#18170f;--text2:#55534b;--text3:#7a776f;
+  --accent:#2f73b8;--accent-h:#265f9a;--accent-light:#e8f1fa;--accent-mid:#5b9bd5;
   --warn-bg:#fff7e0;--warn:#8a5c09;
   --info-bg:#e6eefb;--info:#1a44a8;
-  --success-bg:#eaf3fb;--success:#3d7ab0;
+  --success-bg:#e6f4ea;--success:#1d7a3a;
   --danger-bg:#fce8e8;--danger:#b01c1c;
   --r:6px;--rl:10px;--rxl:14px;
   --font:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace;
   --shadow:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05);
 }
 [data-theme="dark"]{
+  color-scheme:dark;
   --bg:#111318;--surface:#1c1f2a;--surface2:#22263a;
   --border:#2e3248;--border2:#3c4060;
-  --text:#e6e4dc;--text2:#8e8c84;--text3:#5a5850;
+  --text:#ecebe5;--text2:#aaa79e;--text3:#85827a;
   --accent:#6daee8;--accent-h:#5b9bd5;--accent-light:#16263a;--accent-mid:#8ec3f0;
   --warn-bg:#2a2010;--warn:#d4960a;
   --info-bg:#0f1e3a;--info:#5b8fe8;
-  --success-bg:#16263a;--success:#6daee8;
+  --success-bg:#12291a;--success:#5cc27a;
   --danger-bg:#2a0f0f;--danger:#e05252;
   --shadow:0 1px 3px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.3);
 }
@@ -61,7 +66,7 @@ input,select,textarea{
 }
 input:focus,select:focus,textarea:focus{
   border-color:var(--accent);
-  box-shadow:0 0 0 3px rgba(91,155,213,.12);
+  box-shadow:0 0 0 3px rgba(47,115,184,.18);
 }
 textarea{resize:vertical;font-family:var(--font)}
 label{font-size:13px;color:var(--text2);display:block;margin-bottom:5px;font-weight:500}
@@ -109,7 +114,7 @@ button:disabled{opacity:.4;cursor:not-allowed;transform:none}
 .badge-success{background:var(--success-bg);color:var(--success)}
 .badge-danger{background:var(--danger-bg);color:var(--danger)}
 .badge-gray{background:#ededea;color:var(--text2)}
-.badge-admin{background:#5b9bd5;color:#fff}
+.badge-admin{background:var(--accent);color:#fff}
 
 /* ── Table ── */
 table{border-collapse:collapse;width:100%}
@@ -157,63 +162,144 @@ tbody tr:hover{background:var(--surface2)}
 
 /* ════════════════════════════════════════════════════════════════
    MOBILE / RESPONSIVE  (phones & small tablets ≤ 820px)
+   Built for job-site use: one hand, gloves, bright sun, weak signal.
    ════════════════════════════════════════════════════════════════ */
-.mobile-only{display:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+button,a,select,input,label,[role="button"]{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mobile-only,.mobile-block,.bottom-nav,.drawer-extras{display:none}
+.filters > select{width:auto}
+[data-theme="dark"] .hdr-logo,[data-theme="dark"] img[alt="ESA Construction"]{background:#fff;border-radius:8px;padding:3px 6px}
 .drawer-backdrop{display:none}
 
 @media (max-width:820px){
+  html,body{overflow-x:hidden}
+  body{font-size:16px}
   .mobile-only{display:inline-flex !important}
+  .mobile-block{display:block !important}
   .desktop-only{display:none !important}
 
-  /* Sidebar becomes a slide-in drawer */
+  /* Side menu = slide-in drawer (no shadow peeking in while closed) */
   .sidebar{
-    position:fixed;top:0;left:0;height:100vh;z-index:1200;width:80%;max-width:300px;
-    transform:translateX(-100%);transition:transform .25s ease;
-    box-shadow:0 0 40px rgba(0,0,0,.25);min-height:100vh;overflow-y:auto;
-    padding-top:16px;
+    position:fixed;top:0;left:0;bottom:0;height:auto;min-height:0;z-index:1200;
+    width:84%;max-width:320px;transform:translateX(-105%);
+    transition:transform .25s ease,box-shadow .25s ease;box-shadow:none;overflow-y:auto;
+    padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom));
   }
-  body[data-drawer="open"] .sidebar{transform:translateX(0)}
-  body[data-drawer="open"] .drawer-backdrop{
-    display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1100;
-  }
-  .sidebar-item{padding:13px 18px;font-size:15px}   /* bigger tap targets */
-  .sidebar-item i{font-size:19px}
+  body[data-drawer="open"]{overflow:hidden}
+  body[data-drawer="open"] .sidebar{transform:translateX(0);box-shadow:0 0 40px rgba(0,0,0,.28)}
+  body[data-drawer="open"] .drawer-backdrop{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1100}
+  .sidebar-item{padding:13px 18px;font-size:16px;min-height:50px}
+  .sidebar-item i{font-size:21px;width:24px}
+  .drawer-extras{display:block;margin-top:auto;padding-top:8px;border-top:1px solid var(--border)}
 
-  /* Content fills the screen */
-  .content-area{padding:16px 14px !important;max-width:100% !important}
+  /* Top bar: menu, logo, and icon buttons only */
+  .app-header{padding:0 10px !important;gap:6px !important;height:calc(56px + env(safe-area-inset-top)) !important;padding-top:env(safe-area-inset-top) !important}
+  .app-header .hdr-label{display:none !important}
+  .app-header .hdr-icon-btn{padding:0 !important;width:44px;min-width:44px;height:44px;justify-content:center;border-radius:12px !important;gap:0 !important}
+  .app-header .hdr-icon-btn i{font-size:20px !important;margin:0 !important}
+  .app-header .hdr-user-meta{display:none !important}
+  .app-header .hdr-avatar{padding:0 !important;min-height:44px}
+  .app-header .hdr-logo{height:30px !important}
+  .app-header .hdr-badge{padding:5px 7px !important}
 
-  /* Header: tighten, hide bulky labels, shrink switch button */
-  .app-header{padding:0 12px !important;gap:8px !important}
-  .app-header .hdr-label{display:none !important}      /* hide text labels on buttons */
-  .app-header .switch-portal-btn{padding:8px 12px !important;font-size:0 !important}
-  .app-header .switch-portal-btn i{font-size:18px !important;margin:0 !important}
-  .app-header .hdr-user-meta{display:none !important}  /* hide name/company text, keep avatar */
+  /* Content: room for the bottom tab bar */
+  .content-area{padding:14px 14px calc(92px + env(safe-area-inset-bottom)) !important;max-width:100% !important}
+  .finance-body{padding:14px 14px calc(28px + env(safe-area-inset-bottom)) !important}
+  .finance-tabs{padding:8px 10px !important}
+  .finance-tabs > div{display:flex !important;width:100%}
+  .finance-tabs button{flex:1;justify-content:center;padding:10px 8px !important;font-size:14px !important}
 
-  /* Tables scroll horizontally instead of breaking layout */
-  table{display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+  /* Bottom tab bar */
+  .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:1000;background:var(--surface);
+    border-top:1px solid var(--border);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 14px rgba(0,0,0,.07)}
+  .bottom-nav button{flex:1;flex-direction:column;gap:2px;border:none;background:transparent;padding:6px 2px;min-height:56px;
+    font-size:11px;font-weight:600;color:var(--text2);border-radius:12px;position:relative;justify-content:center;white-space:nowrap}
+  .bottom-nav button:hover:not(:disabled){background:transparent}
+  .bottom-nav button i{font-size:24px;line-height:1}
+  .bottom-nav button.active{color:var(--accent)}
+  .bottom-nav button.active::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+  .bottom-nav .bn-new i{background:var(--accent);color:#fff;width:46px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:22px}
+  .bottom-nav .bn-new.active::before{display:none}
+  .bottom-nav .bn-badge{position:absolute;top:3px;left:calc(50% + 5px);background:var(--warn);color:#fff;font-size:10px;font-weight:700;
+    min-width:18px;height:18px;border-radius:9px;padding:0 5px;display:flex;align-items:center;justify-content:center}
 
-  /* Stack multi-column grids/rows */
+  /* Any table becomes a stack of cards; labels come from the header row */
+  .content-area table:not(.keep-table),.finance-body table:not(.keep-table),.modal table:not(.keep-table){display:block;white-space:normal}
+  .content-area table:not(.keep-table) thead,.finance-body table:not(.keep-table) thead,.modal table:not(.keep-table) thead{display:none}
+  .content-area table:not(.keep-table) tbody,.finance-body table:not(.keep-table) tbody,.modal table:not(.keep-table) tbody{display:block}
+  .content-area table:not(.keep-table) tr,.finance-body table:not(.keep-table) tr,.modal table:not(.keep-table) tr{display:block;padding:12px 14px;border-bottom:1px solid var(--border)}
+  .content-area table:not(.keep-table) tr:last-child,.finance-body table:not(.keep-table) tr:last-child{border-bottom:none}
+  .content-area table:not(.keep-table) td,.finance-body table:not(.keep-table) td,.modal table:not(.keep-table) td{
+    display:flex;gap:14px;justify-content:space-between;align-items:flex-start;padding:6px 0;border:none;font-size:14px;text-align:right;min-width:0}
+  .content-area table:not(.keep-table) td::before,.finance-body table:not(.keep-table) td::before,.modal table:not(.keep-table) td::before{
+    content:attr(data-label);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);
+    text-align:left;flex-shrink:0;padding-top:3px;max-width:42%}
+  .content-area table:not(.keep-table) td[data-label=""]::before,.finance-body table:not(.keep-table) td[data-label=""]::before{display:none}
+  .content-area table:not(.keep-table) td[data-label=""],.finance-body table:not(.keep-table) td[data-label=""]{justify-content:flex-end}
+  .content-area table:not(.keep-table) td *,.finance-body table:not(.keep-table) td *{max-width:100% !important;white-space:normal !important}
+  .content-area table:not(.keep-table) td > div,.finance-body table:not(.keep-table) td > div{justify-content:flex-end}
+  tbody tr:hover{background:transparent}
+  .card[style*="overflow"]{overflow:visible !important}
+
+  /* Layout helpers */
   .row{flex-direction:column}
-  .stat-card{min-width:100%}
+  .stat-grid{display:grid !important;grid-template-columns:1fr 1fr;gap:10px !important}
+  .stat-card{min-width:0;padding:14px 16px}
+  .form-2col{grid-template-columns:1fr !important}
+  .filters{display:grid !important;grid-template-columns:1fr 1fr;gap:8px !important}
+  .filters > input{grid-column:1 / -1;width:100% !important}
+  .filters > select{width:100% !important;min-width:0 !important}
+  .filters > span{grid-column:1 / -1;margin-left:0 !important}
+  .md-split{flex-direction:column}
+  .md-split .md-list{width:100% !important}
+  .md-split .md-list > div:last-child{max-height:none !important}
+  .md-split[data-sel="1"] .md-list{display:none}
+  .md-split[data-sel="0"] .md-detail{display:none}
+  .model-frame{height:calc(100dvh - 56px - 96px - 120px) !important;min-height:380px !important}
 
-  /* Modals use more of the screen */
-  .modal{max-width:96vw;padding:20px;border-radius:16px}
+  /* Pop-ups slide up from the bottom like a native sheet */
+  .modal-bg{align-items:flex-end;padding:0;z-index:1300 !important}
+  .pill-scroll{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .pill-scroll::-webkit-scrollbar{display:none}
+  .pill-scroll > button{flex-shrink:0}
+  .hdr-project{display:flex !important}
+  .modal{max-width:100% !important;width:100%;border-radius:18px 18px 0 0;max-height:92dvh !important;
+    padding:20px 18px calc(20px + env(safe-area-inset-bottom)) !important}
 
-  /* Tab pills wrap & enlarge */
+  /* Thumb-sized controls (44px+), 16px text so phones don't zoom in */
+  button{min-height:44px}
+  .content-area button,.finance-body button,.modal button{min-height:44px !important}
+  input,select,textarea{font-size:16px !important;min-height:46px}
+  textarea{min-height:96px}
   .tabwrap{flex-wrap:wrap}
-
-  /* Bigger default tap targets for inputs & buttons */
-  button{min-height:38px}
-  input,select,textarea{font-size:16px}  /* 16px stops iOS/Android auto-zoom */
-
-  /* Headings a touch smaller so they fit */
   h1{font-size:22px}
+
+  /* Toasts sit above the tab bar */
+  #toast{left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));align-items:center}
+  .toast-item{font-size:15px;padding:13px 18px;text-align:center}
 }
 
 @media (max-width:480px){
-  .content-area{padding:12px 10px !important}
-  .modal{padding:16px}
+  .content-area{padding-left:12px !important;padding-right:12px !important}
 }
+
+/* Log cards (phones) */
+.log-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);box-shadow:var(--shadow);padding:14px 14px 12px}
+.log-card + .log-card{margin-top:10px}
+.log-card .lc-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.log-card .lc-no{font-family:var(--mono);font-size:12px;color:var(--text3)}
+.log-card .lc-sec{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--text2)}
+.log-card .lc-title{font-size:16px;font-weight:600;line-height:1.3}
+.log-card .lc-desc{font-size:14px;color:var(--text2);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.log-card .lc-meta{font-size:13px;color:var(--text3);margin-top:8px;line-height:1.45}
+.log-card .lc-file{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r)}
+.log-card .lc-file span{font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log-card .lc-actions{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.hdr-project{display:none;align-items:center;gap:6px;min-width:0;flex:1;margin:0 4px;padding:6px 10px;border-radius:99px;border:1px solid var(--border);background:var(--bg);font-size:12px;font-weight:600;color:var(--text);cursor:pointer;min-height:36px !important}
+.hdr-project span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log-card .lc-actions .pri{flex:1;justify-content:center}
 </style>
 <!-- mobile-style-end -->
 <style>
@@ -225,20 +311,46 @@ tbody tr:hover{background:var(--surface2)}
 <h2 class="sr-only">ESA Construction Submittal Portal</h2>
 <div id="root"></div>
 <div id="toast"></div>
+<script>
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
+</script>
+<script>
+/* Copies each table's column names onto its cells (data-label) for the phone card layout */
+(function(){
+  var queued=false;
+  function label(){
+    queued=false;
+    document.querySelectorAll('table').forEach(function(t){
+      var hs=[].map.call(t.querySelectorAll('thead th'),function(th){return th.textContent.trim();});
+      if(!hs.length)return;
+      t.querySelectorAll('tbody tr').forEach(function(tr){
+        [].forEach.call(tr.children,function(td,i){var l=hs[i]||''; if(td.getAttribute('data-label')!==l)td.setAttribute('data-label',l);});
+      });
+    });
+  }
+  function start(){
+    var root=document.getElementById('root'); if(!root)return;
+    new MutationObserver(function(){ if(!queued){queued=true;requestAnimationFrame(label);} }).observe(root,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" integrity="sha384-tMH8h3BGESGckSAVGZ82T9n90ztNXxvdwvdM6UoR56cYcf+0iGXBliJ29D+wZ/x8" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" integrity="sha384-bm7MnzvK++ykSwVJ2tynSE5TRdN+xL418osEVF2DE/L/gfWHj91J2Sphe582B1Bh" crossorigin="anonymous"></script>
 <script>
 'use strict';
 const ESA_LOGO = 'data:image/png;base64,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';
 
 
 /* ══════════════════════════════════════════════════════════════════
-   FIREBASE CONFIG — replace ALL values with your own project's keys
-   1. Go to https://console.firebase.google.com → Create project
-   2. Click the </> (Web) icon to add a web app → copy the config below
-   3. In the left panel go to Build → Realtime Database → Create database
-      (choose "Start in test mode" so anyone with the link can read/write)
+   FIREBASE CONFIG
+   These values identify the project; they are not secrets. Access is
+   controlled by Firebase Authentication + the Realtime Database rules
+   (portal-security/database.rules.json). Never put the database in
+   "test mode".
    ══════════════════════════════════════════════════════════════════ */
 const FIREBASE_CONFIG = {
   apiKey:            "AIzaSyCt0qbQcH69X2MDD83GvB3vEmhxIpxUBP4",
@@ -252,6 +364,46 @@ const FIREBASE_CONFIG = {
 };
 firebase.initializeApp(FIREBASE_CONFIG);
 const db = firebase.database();
+const auth = firebase.auth();
+
+/* ── Access control ──────────────────────────────────────────────────
+   ep_access/<uid>   {email, role, subRole, approved, isAdmin}  — admins only can write
+   ep_requests/<uid> {email, name, company, role, subRole, requestedAt} — a user's own sign-up request */
+async function fbGetAccess(uid){
+  const snap = await db.ref('ep_access/'+uid).get();
+  return snap.exists() ? snap.val() : null;
+}
+async function fbGetAllAccess(){
+  const snap = await db.ref('ep_access').get();
+  return snap.exists() ? snap.val() : {};
+}
+async function fbSetAccess(uid,obj){ await db.ref('ep_access/'+uid).set(obj); }
+async function fbUpdateAccess(uid,patch){ await db.ref('ep_access/'+uid).update(patch); }
+async function fbRemoveAccess(uid){ await db.ref('ep_access/'+uid).remove(); }
+async function fbGetMyRequest(uid){
+  const snap = await db.ref('ep_requests/'+uid).get();
+  return snap.exists() ? snap.val() : null;
+}
+async function fbGetRequests(){
+  const snap = await db.ref('ep_requests').get();
+  return snap.exists() ? snap.val() : {};
+}
+async function fbSetRequest(uid,obj){ await db.ref('ep_requests/'+uid).set(obj); }
+async function fbRemoveRequest(uid){ await db.ref('ep_requests/'+uid).remove(); }
+/* Turn Firebase error codes into plain English */
+function authErrMsg(e){
+  const c=(e&&e.code)||'';
+  if(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-login-credentials') return 'Incorrect email or password.';
+  if(c==='auth/email-already-in-use') return 'An account with that email already exists. Use "Forgot your password?" to set a new password.';
+  if(c==='auth/weak-password') return 'Password must be at least 8 characters.';
+  if(c==='auth/invalid-email') return 'That email address is not valid.';
+  if(c==='auth/too-many-requests') return 'Too many attempts. Wait a few minutes and try again.';
+  if(c==='auth/requires-recent-login') return 'Please sign out, sign back in, and try again.';
+  if(c==='auth/network-request-failed') return 'Network error. Check your connection.';
+  if(c==='auth/configuration-not-found'||c==='auth/operation-not-allowed') return 'Email sign-in is not switched on yet. An admin needs to enable it in Firebase.';
+  if(c==='auth/unauthorized-domain') return 'This website is not on the Firebase allowed-domains list yet.';
+  return (e&&e.message)||'Something went wrong.';
+}
 
 /* ── Firebase async helpers ─────────────────────────────────────── */
 async function fbGetUsers(){
@@ -314,7 +466,8 @@ async function fbSetSubmissions(arr){
 }
 /* Seed subcontractor tracker from ESA job data on first run.
    Format: [jobNo, jobName, pm, [[subNo, vendorName],...]] */
-var SUBTRACKER_SEED=[["240105","LCPS Valley View ES","DELGADO",[["4319","Protech Roofing Systems LLC"],["4320","Enoch Mechanical Inc"],["4321","RCI Power & Lighting"]]],["240325","NMSU ODonnell Hall","HEAD",[["4290","Smith & Aguirre Construction"],["4291","Exerplay Inc"],["4293","Landscapes & Design Center Inc"],["4295","Institutional Products LLC"],["4296","Protech Roofing Systems LLC"],["4297","Powers Products Southwest"],["4301","APCO Inc of New Mexico (Sub)"],["4302","Automated Door Inc"],["4303","Southwest Glass & Glazing Inc"],["4305","Harrison Contracting Co Inc"],["4306","Harrison Contracting Co Inc"],["4307","Robert Cohen Co LLC"],["4308","Rainbow Painting"],["4310","APCO Inc of New Mexico (Sub)"],["4314","Motorized Sun Solutions"],["4315","Enoch Mechanical Inc"],["4316","Metro Fire & Security"],["4317","RCI Power & Lighting"],["4318","Coyote Cabling LLC"],["4515","Southwest Hazard Control Inc"],["4629","Cementek LLC"]]],["240701","GISD Riverside On Track","MOLINA",[["4113","Rio Services"],["4114","Rio Services"],["4115","Rio Services"],["4117","Vaquero Fence Co"],["4118","Exerplay Inc"],["4119","Landscapes & Design Center Inc"],["4120","Landscapes & Design Center Inc"],["4121","RS Masonry Inc"],["4122","Cambro Construction Inc"],["4124","Institutional Products LLC"],["4128","Storefront Spec & Glazing LLC"],["4131","Rainbow Painting"],["4133","Harrison Contracting Co Inc"],["4136","APCO Inc of New Mexico (Sub)"],["4142","Motorized Sun Solutions"],["4143","Enoch Mechanical Inc"],["4144","Lynco Electric Co Inc"],["4148","Coyote Cabling LLC"],["4166","ConvergeOne Inc"],["4621","Coyote Cabling LLC"],["240701.333","Coyote Cabling LLC"]]],["244003","FRB Freight Elevator","MOLINA",[["3848","ThyssenKrupp Elevator"],["4660","All Trades Electrical Contrac"]]],["250104","LCPS Hermosa Heights HVAC","BORUNDA",[["250104.301","Carver Electric Company Inc"],["250104.302","Enoch Mechanical Inc"],["250104.303","Protech Roofing Systems LLC"],["250104.304","Coyote Cabling LLC"],["250104.305","Powers Products Southwest"]]],["250105","LCPS Family Support Center PH2","BORUNDA",[["250105.302","Southwest Decor El Paso Corp"],["250105.303","APCO Building Specialties"],["250105.304","Harrison Contracting Co Inc"],["250105.306","Metro Mechanical Incorporated"],["250105.307","RCI Power & Lighting"],["250105.308","Rainbow Painting"],["250105.309","Ontiveros Insulation Co Inc"],["250105.31","Coyote Cabling LLC"],["250105.311","Antix Inc"],["250105.312","Metro Fire & Security"]]],["250106","LCPS Courtyard Resurface","DONOVAN",[["250106.302","MCAST Electrical Construction"],["250106.303","Coyote Cabling LLC"]]],["250312","NMSU Tucumcari Shop Renovation","DONOVAN",[["250312.301","ABC Door Company"],["250312.302","Grancor Environmental"],["250312.303","Heights Plumbing & Heating Inc"],["250312.304","Creative Solutions Mech LLC"],["250312.305","RCI Power & Lighting"],["250312.306","Coyote Cabling LLC"],["250312.307","APCO Building Specialties"],["250312.308","Floorshield Inc"],["250312.311","Harrison Contracting Co Inc"]]],["250325","DACC DAEM RTU Replacement","DONOVAN",[["250325.301","B&H Mechanical Inc"]]],["250327","NMSU Aquatic Center Repairs","DONOVAN",[["250327.301","Wescon Construction Inc"],["250327.302","Protech Roofing Systems LLC"],["250327.303","APCO Building Specialties"],["250327.304","Metal Craft Company Inc"],["250327.305","RCI Power & Lighting"],["250327.306","PC Automated Controls Inc"]]],["250328","DACC DAWC RTU Replacement","DONOVAN",[["250328.301","B&H Mechanical Inc"]]],["250329","DACC DAAR RTU Replacement","DONOVAN",[["250329.301","B&H Mechanical Inc"],["250329.302","RCI Power & Lighting"]]],["250403","DAC Fairacres Fire Station","BORUNDA",[["250403.301","Rio Services"],["250403.302","Rio Services"],["250403.303","Rio Services"],["250403.304","Manny's Landscape & Irrig"],["250403.306","Vaquero Fence Co"],["250403.307","R2 Contractors Specialty Inc"],["250403.308","APCO Building Specialties"],["250403.309","Ontiveros Insulation Co Inc"],["250403.31","Casey Carpet of Las Cruces Inc"],["250403.311","Southwest Decor El Paso Corp"],["250403.312","Protech Roofing Systems LLC"],["250403.313","Metro Fire & Security"],["250403.314","Enoch Mechanical Inc"],["250403.315","Coyote Cabling LLC"],["250403.316","MCAST Electrical Construction"],["250403.317","AGS Glass LLC"],["250403.319","Rainbow Painting"]]],["250404","CES DAC Mesquite Learning","HEAD",[["250404.301","Casey Carpet of Las Cruces Inc"],["250404.302","APCO Building Specialties"],["250404.303","Vaquero Fence Co"],["250404.304","CD Mechanical Inc"],["250404.305","Metal Craft Company Inc"],["250404.306","RCI Power & Lighting"]]],["250603","HVPS Greenhouse","DELGADO",[["4744","Decker Plumbing Inc"],["4745","Lynco Electric Co Inc"]]],["251101","NMEMR Oliver Lee Entrance","MOLINA",[["4775","Otero Plumbing & Heating LLC"],["251101.301","CRC Paving & Dirt Solutions"],["251101.302","Triwest Fence LLC"],["251101.303","Accent Landscape Contr Inc"],["251101.304","Lynco Electric Co Inc"]]],["252001","BCOM Arrowhead Lab Reno","DONOVAN",[["252001-303","CD Mechanical Inc"],["252001-306","RCI Power & Lighting"],["252001-307","Coyote Cabling LLC"]]],["252201","HSHS Press Box","VALLEJO",[["252201.301","Rio Services"],["252201.302","ITS Unlimited Inc"],["252201.303","Protech Roofing Systems LLC"],["252201.304","Ontiveros Insulation Co Inc"],["252201.305","Ontiveros Insulation Co Inc"],["252201.306","AGS Glass LLC"],["252201.307","Harrison Contracting Co Inc"],["252201.308","Rainbow Painting"],["252201.309","Metal Craft Company Inc"],["252201.31","CD Mechanical Inc"],["252201.311","Lynco Electric Co Inc"],["252201.312","Coyote Cabling LLC"],["252201.313","Quality Elevators and Lifts"],["252201.314","APCO Building Specialties"],["252201.315","Antix Inc"],["252201.316","Cementek LLC"]]],["260103","LCPS Operations Entry","BORUNDA",[["260103.301","AGS Glass LLC"],["260103.302","Coyote Cabling LLC"]]],["260304","NMSU Volleyball Locker Room","DONOVAN",[["260304.301","Metro Fire & Security"],["260304.302","MCAST Electrical Construction"],["260304.303","Metro Mechanical Incorporated"],["260304.304","Casey Carpet of Las Cruces Inc"]]],["260305","NMSU Womens BBall Locker Room","DONOVAN",[["260305.301","Casey Carpet of Las Cruces Inc"],["260305.302","Metro Mechanical Incorporated"],["260305.303","MCAST Electrical Construction"]]],["260308","DACC DATS Welding Canopy","DONOVAN",[["260308.301","RCI Power & Lighting"],["260308.302","Metro Mechanical Incorporated"],["260308.303","SRI of New Mexico"]]],["260315","DACC Sanchez Hall Nursing Lab","DELGADO",[["4783","RCI Power & Lighting"],["4785","Decker Plumbing Inc"]]],["260316","NMSU Alcalde Wildlife Fencing","DONOVAN",[["260316.301","Triwest Fence LLC"]]],["260602","HVPS Barn Services","DELGADO",[["4773","KA Cox Construction LLC"],["4774","Lynco Electric Co Inc"]]],["261101","NMEMR Living Desert Zoo","MOLINA",[["4779","Lynco Electric Co Inc"]]],["264001","FRB Cash Shred Blower","MOLINA",[["264001-301","Volter Electrical Construction"]]]];
+/* Seed data removed from the public page (it listed other jobs' vendors). The tracker data already lives in the database. */
+var SUBTRACKER_SEED=[];
 async function fbEnsureSubTrackerSeed(){
   var jobs=await fbGetSubJobs();
   var subs=await fbGetSubcontracts();
@@ -460,6 +613,31 @@ function isPortalEmail(subject=''){
   return PORTAL_SUBJECT_FILTERS.some(f => s.includes(f));
 }
 
+
+/* ── Load big libraries only when they are first needed (saves ~1.5 MB per visit on phones) ── */
+const LIBS={
+  emailjs:{src:'https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js',integrity:'sha384-SALc35EccAf6RzGw4iNsyj7kTPr33K7RoGzYu+7heZhT8s0GZouafRiCg1qy44AS'},
+  xlsx:{src:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',integrity:'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw'},
+  jspdf:{src:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',integrity:'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk'},
+  msal:{src:'https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.28.0/lib/msal-browser.min.js',integrity:'sha384-f9JdajCjfym6jIjyKQGYima+IG1CFgtHqeEmrhcjksQ9wEyc/lnN+jau47TfBD/p'}
+};
+const LIB_READY={xlsx:()=>window.XLSX,jspdf:()=>window.jspdf,emailjs:()=>window.emailjs,
+  msal:()=>{ if(typeof window.msal==='undefined'&&typeof window.msalBrowser!=='undefined') window.msal=window.msalBrowser; return window.msal; }};
+const _libLoading={};
+function loadLib(k){
+  const ready=LIB_READY[k]();
+  if(ready) return Promise.resolve(ready);
+  if(_libLoading[k]) return _libLoading[k];
+  _libLoading[k]=new Promise((resolve,reject)=>{
+    const el=document.createElement('script');
+    el.src=LIBS[k].src; el.integrity=LIBS[k].integrity; el.crossOrigin='anonymous'; el.async=true;
+    el.onload=()=>resolve(LIB_READY[k]());
+    el.onerror=()=>{ delete _libLoading[k]; el.remove(); reject(new Error('Could not download the '+k+' add-on. Check your signal and try again.')); };
+    document.head.appendChild(el);
+  });
+  return _libLoading[k];
+}
+
 let _msalApp = null;
 function getMsalApp(){
   if(_msalApp) return _msalApp;
@@ -477,6 +655,7 @@ function getMsalApp(){
 }
 
 async function msSignIn(){
+  await loadLib('msal');
   const app = getMsalApp();
   await app.initialize();
   const result = await app.loginPopup({ scopes: MS_SCOPES });
@@ -484,6 +663,7 @@ async function msSignIn(){
 }
 
 async function msSignOut(){
+  await loadLib('msal');
   const app = getMsalApp();
   await app.initialize();
   const accounts = app.getAllAccounts();
@@ -491,6 +671,7 @@ async function msSignOut(){
 }
 
 async function msGetToken(){
+  await loadLib('msal');
   const app = getMsalApp();
   await app.initialize();
   const accounts = app.getAllAccounts();
@@ -505,6 +686,7 @@ async function msGetToken(){
 }
 
 async function msGetCurrentAccount(){
+  await loadLib('msal');
   const app = getMsalApp();
   await app.initialize();
   const accounts = app.getAllAccounts();
@@ -581,21 +763,12 @@ const EMAILJS_CONFIG={
   templateId:  'template_nerknkn',          // from EmailJS → Email Templates
 };
 
-/* Admin account — change this email/password before deploying */
-const ADMIN_EMAIL='admin@gmail.com';
-const ADMIN_PASS='Admin1234';
+/* Admins are set in the database (ep_access/<uid>/isAdmin), never in this file. */
 
-/* ── Supabase Storage file upload ────────────────────────────────────
-   100% free — no credit card needed. 500 MB storage on the free plan.
-   Replace the two values below with your own project's details.
-
-   HOW TO SET UP (3 minutes):
-   1. Go to https://supabase.com → New project (free, no card needed)
-   2. Once created, go to Settings → API
-      • Copy "Project URL" → paste as SUPABASE_URL below
-      • Copy "anon public" key → paste as SUPABASE_ANON_KEY below
-   3. Go to Storage → New bucket → name it "submittals" → tick "Public bucket" → Create
-   4. Upload the file to GitHub — done!
+/* ── Supabase Storage (PRIVATE bucket) ───────────────────────────────
+   Files are never public. The "files" Edge Function checks the user's
+   Firebase sign-in and approval, then returns short-lived signed links
+   (portal-security/supabase-function-files.ts).
    ─────────────────────────────────────────────────────────────────── */
 const SUPABASE_URL      = 'https://fxzqkbzewtnhfpuujval.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ4enFrYnpld3RuaGZwdXVqdmFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxODcxNjQsImV4cCI6MjA5NTc2MzE2NH0.drGZz2bC4KM0laYdd2JQ5Y-hz8asdtM4L87d2yjFYYk';
@@ -603,29 +776,112 @@ const SUPABASE_BUCKET   = 'submittals';
 
 function supabaseReady(){ return SUPABASE_URL !== 'YOUR_PROJECT_URL' && SUPABASE_ANON_KEY !== 'YOUR_ANON_PUBLIC_KEY'; }
 
-async function uploadToSupabase(file, onProgress){
-  if(!supabaseReady()) throw new Error('Supabase is not configured yet — see Admin panel setup instructions.');
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-  const path = Date.now() + '_' + Math.random().toString(36).slice(2) + '_' + safeName;
+const FILES_FN_URL = SUPABASE_URL + '/functions/v1/files';
 
-  const uploadUrl = `${SUPABASE_URL}/storage/v1/object/${SUPABASE_BUCKET}/${path}`;
+/* Call the "files" Edge Function with the signed-in user's Firebase token */
+async function filesApi(body){
+  const u = auth.currentUser;
+  if(!u) throw new Error('You are signed out. Sign in again.');
+  const tok = await u.getIdToken();
+  let res;
+  try{
+    res = await fetch(FILES_FN_URL, {
+      method : 'POST',
+      headers: { 'Content-Type':'application/json', 'Authorization':'Bearer '+tok, 'apikey':SUPABASE_ANON_KEY },
+      body   : JSON.stringify(body),
+    });
+  }catch(e){ const x=new Error('File service unreachable'); x.fnMissing=true; throw x; }
+  const j = await res.json().catch(()=>({}));
+  if(!res.ok){ const x=new Error(j.error || ('File service error — HTTP ' + res.status)); x.fnMissing=(res.status===404); throw x; }
+  return j;
+}
+
+/* TEMPORARY (until the "files" Edge Function is deployed and the bucket is locked):
+   fall back to the old public-bucket behaviour so files keep working. */
+function publicFileUrl(path, download, name){
+  return SUPABASE_URL+'/storage/v1/object/public/'+SUPABASE_BUCKET+'/'+path.split('/').map(encodeURIComponent).join('/')+
+    (download?('?download='+encodeURIComponent(name||'')):'');
+}
+async function legacyUpload(file){
+  const safe=(file.name||'file').replace(/[^A-Za-z0-9._-]+/g,'_').slice(-120);
+  const path=Date.now()+'_'+Math.random().toString(36).slice(2,10)+'_'+safe;
+  const res=await fetch(SUPABASE_URL+'/storage/v1/object/'+SUPABASE_BUCKET+'/'+encodeURIComponent(path),{
+    method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY,'x-upsert':'false',
+      'Content-Type':file.type||'application/octet-stream'},body:file});
+  if(!res.ok){ const err=await res.json().catch(()=>({})); throw new Error(err.message||err.error||('Upload failed — HTTP '+res.status)); }
+  return path;
+}
+
+async function uploadToSupabase(file, onProgress){
+  if(!supabaseReady()) throw new Error('File storage is not configured.');
   if(onProgress) onProgress(10);
-  const res = await fetch(uploadUrl, {
-    method : 'POST',
-    headers: {
-      'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-      'Content-Type' : file.type || 'application/octet-stream',
-    },
-    body: file,
-  });
+  let signedUrl, path;
+  try{ ({ signedUrl, path } = await filesApi({ action:'upload', name:file.name })); }
+  catch(e){
+    if(!e.fnMissing) throw e;
+    const p = await legacyUpload(file);
+    if(onProgress) onProgress(100);
+    return { name: file.name, type: file.type, size: file.size, storagePath: p };
+  }
+  if(onProgress) onProgress(30);
+  const fd = new FormData();
+  fd.append('cacheControl','3600');
+  fd.append('', file);
+  const res = await fetch(signedUrl, { method:'PUT', body:fd });
   if(!res.ok){
     const err = await res.json().catch(()=>({}));
-    throw new Error(err.message || ('Upload failed — HTTP ' + res.status));
+    throw new Error(err.message || err.error || ('Upload failed — HTTP ' + res.status));
   }
   if(onProgress) onProgress(100);
-  const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}/${path}`;
-  const downloadUrl = publicUrl + '?download=' + encodeURIComponent(file.name);
-  return { name: file.name, type: file.type, size: file.size, url: publicUrl, downloadUrl, storagePath: path };
+  /* No public URL any more — only the storage path. Links are signed on demand. */
+  return { name: file.name, type: file.type, size: file.size, storagePath: path };
+}
+
+/* Storage path of an attachment (new ones store it; older ones only have a public URL) */
+function attachmentPath(att){
+  if(!att) return null;
+  if(att.storagePath) return att.storagePath;
+  const u = att.url || att.downloadUrl || '';
+  const m = u.match(/\/storage\/v1\/object\/(?:public|sign)\/[^/]+\/([^?]+)/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+/* Open (view) or download a private file through a short-lived signed link */
+async function openAttachment(att, download){
+  const path = attachmentPath(att);
+  if(!path){ toast('This file link is not available. Re-upload the file.','error'); return; }
+  /* open the tab first (synchronously) so pop-up blockers allow it */
+  const w = window.open('about:blank','_blank');
+  try{
+    const { signedUrl } = await filesApi({ action:'download', path, download:!!download, name: att.name || '' });
+    if(w){ w.opener = null; w.location.href = signedUrl; }
+    else window.location.href = signedUrl;
+  }catch(e){
+    if(e.fnMissing){
+      const url = publicFileUrl(path, !!download, att.name);
+      if(w){ w.opener = null; w.location.href = url; } else window.location.href = url;
+      return;
+    }
+    if(w) w.close();
+    toast('Could not open file — '+e.message,'error');
+  }
+}
+
+/* Shrink an image to a small square data URL (avatars live in the profile, not in storage) */
+function imageToDataUrl(file, size){
+  return new Promise((resolve,reject)=>{
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = ()=>{
+      const s = Math.min(img.width, img.height);
+      const c = document.createElement('canvas'); c.width = size; c.height = size;
+      c.getContext('2d').drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); reject(new Error('Not an image')); };
+    img.src = url;
+  });
 }
 
 const PROJECT='ESA Construction Submittal Portal';
@@ -860,6 +1116,7 @@ async function sendEmail(toEmail,toName,subject,body){
     return false;
   }
   try{
+    await loadLib('emailjs');
     emailjs.init(EMAILJS_CONFIG.publicKey);
     await emailjs.send(EMAILJS_CONFIG.serviceId,EMAILJS_CONFIG.templateId,{
       to_email:toEmail,
@@ -1023,167 +1280,117 @@ function Spinner(){
 /* ══════════════════════════════════════════════════════════════════
    AUTH SCREEN
    ══════════════════════════════════════════════════════════════════ */
-function AuthScreen({onAuth}){
+function AuthScreen(){
   const [mode,setMode]=useState('login');
   const [f,setF]=useState({name:'',company:'',role:ROLES[0],subRole:'',email:'',pass:'',pass2:''});
   const [err,setErr]=useState('');
+  const [info,setInfo]=useState('');
   const [loading,setLoading]=useState(false);
   const upd=k=>e=>setF(p=>({...p,[k]:e.target.value}));
 
-  /* ── Forgot password state ── */
-  const [forgotStep,setForgotStep]=useState(0); // 0=off 1=enter email 2=confirm1 3=confirm2 4=done
+  /* ── Forgot password: Firebase emails a secure reset link ── */
+  const [forgotOpen,setForgotOpen]=useState(false);
   const [forgotEmail,setForgotEmail]=useState('');
-  const [forgotName,setForgotName]=useState('');
+  const [forgotSent,setForgotSent]=useState(false);
   const [forgotErr,setForgotErr]=useState('');
   const [forgotLoading,setForgotLoading]=useState(false);
-
-  const openForgot=()=>{setForgotStep(1);setForgotEmail(f.email||'');setForgotErr('');setForgotName('');};
-  const closeForgot=()=>{setForgotStep(0);setForgotErr('');};
-
-  const handleForgotStep1=async()=>{
-    setForgotErr('');setForgotLoading(true);
-    const key=forgotEmail.trim().toLowerCase();
-    if(!key){setForgotLoading(false);return setForgotErr('Please enter your email address.');}
-    const users=await fbGetUsers();
-    const user=users[key];
-    if(!user){setForgotLoading(false);return setForgotErr('No account found with that email.');}
-    setForgotName(user.name);
-    setForgotLoading(false);
-    setForgotStep(2);
-  };
-
-  const handleForgotConfirm=()=>{
-    if(forgotStep===2){setForgotStep(3);return;}
-    if(forgotStep===3) handleForgotReset();
-  };
-
-  const handleForgotReset=async()=>{
-    setForgotErr('');setForgotLoading(true);
-    const TEMP='000000';
-    const key=forgotEmail.trim().toLowerCase();
-    const users=await fbGetUsers();
-    users[key]={...users[key],passHash:btoa(unescape(encodeURIComponent(TEMP)))};
-    await fbSetUsers(users);
-    setForgotLoading(false);
-    setForgotStep(4);
+  const openForgot=()=>{setForgotOpen(true);setForgotEmail(f.email||'');setForgotErr('');setForgotSent(false);};
+  const closeForgot=()=>{setForgotOpen(false);setForgotErr('');};
+  const sendReset=async()=>{
+    setForgotErr('');
+    const e=forgotEmail.trim().toLowerCase();
+    if(!e)return setForgotErr('Please enter your email address.');
+    setForgotLoading(true);
+    try{ await auth.sendPasswordResetEmail(e); }
+    catch(x){ if(x.code==='auth/invalid-email'||x.code==='auth/too-many-requests'){setForgotLoading(false);return setForgotErr(authErrMsg(x));} }
+    /* Same message whether or not the account exists (don't reveal who has accounts) */
+    setForgotLoading(false);setForgotSent(true);
   };
 
   const handleSignup=async()=>{
-    setErr('');setLoading(true);
-    if(!f.name.trim()||!f.company.trim()||!f.email.trim()||!f.pass){setLoading(false);return setErr('All fields are required.');}
-    if(f.pass.length<6){setLoading(false);return setErr('Password must be at least 6 characters.');}
-    if(f.pass!==f.pass2){setLoading(false);return setErr('Passwords do not match.');}
-    const users=await fbGetUsers();
-    const key=f.email.trim().toLowerCase();
-    if(users[key]){setLoading(false);return setErr('An account with that email already exists.');}
-    const user={id:'u_'+Date.now(),name:f.name.trim(),company:f.company.trim(),
-                role:f.role,subRole:(f.role==='General Contractor'?f.subRole:''),email:key,passHash:btoa(unescape(encodeURIComponent(f.pass))),isAdmin:false};
-    users[key]=user;
-    await fbSetUsers(users);
-    toast('Account created — welcome!','success');
-    onAuth(user);
+    setErr('');setInfo('');
+    if(!f.name.trim()||!f.company.trim()||!f.email.trim()||!f.pass)return setErr('All fields are required.');
+    if(f.pass.length<8)return setErr('Password must be at least 8 characters.');
+    if(f.pass!==f.pass2)return setErr('Passwords do not match.');
+    setLoading(true);
+    try{
+      const email=f.email.trim().toLowerCase();
+      const cred=await auth.createUserWithEmailAndPassword(email,f.pass);
+      await fbSetRequest(cred.user.uid,{email,name:f.name.trim(),company:f.company.trim(),
+        role:f.role,subRole:(f.role==='General Contractor'?f.subRole:''),requestedAt:Date.now()});
+      await cred.user.sendEmailVerification();
+      /* App switches to the "waiting" screen via onAuthStateChanged */
+    }catch(x){ setErr(authErrMsg(x)); }
     setLoading(false);
   };
 
   const handleLogin=async()=>{
-    setErr('');setLoading(true);
-    if(!f.email.trim()||!f.pass){setLoading(false);return setErr('Email and password required.');}
-    if(f.email.trim().toLowerCase()===ADMIN_EMAIL.toLowerCase()&&f.pass===ADMIN_PASS){
-      onAuth({id:'admin',name:'Admin',company:OWNER,role:'Admin',email:ADMIN_EMAIL,isAdmin:true});
-      setLoading(false);return;
-    }
-    const users=await fbGetUsers();
-    const key=f.email.trim().toLowerCase();
-    const user=users[key];
-    if(!user||user.passHash!==btoa(unescape(encodeURIComponent(f.pass)))){setLoading(false);return setErr('Incorrect email or password.');}
-    toast('Welcome back, '+user.name+'!','success');
-    onAuth(user);
+    setErr('');setInfo('');
+    if(!f.email.trim()||!f.pass)return setErr('Email and password required.');
+    setLoading(true);
+    try{ await auth.signInWithEmailAndPassword(f.email.trim().toLowerCase(),f.pass); }
+    catch(x){ setErr(authErrMsg(x)); }
     setLoading(false);
   };
 
   const submit=()=>mode==='login'?handleLogin():handleSignup();
 
-  /* ── Forgot password modal ── */
-  const forgotModal=forgotStep>0&&React.createElement('div',{className:'modal-bg',onClick:closeForgot},
-    React.createElement('div',{className:'modal',onClick:e=>e.stopPropagation(),style:{maxWidth:380}},
-      /* Step 1 — enter email */
-      forgotStep===1&&React.createElement('div',null,
+  const forgotModal=forgotOpen&&React.createElement('div',{className:'modal-bg',onClick:closeForgot},
+    React.createElement('div',{className:'modal',onClick:e=>e.stopPropagation(),style:{maxWidth:400}},
+      !forgotSent&&React.createElement('div',null,
         React.createElement('div',{style:{fontSize:16,fontWeight:600,marginBottom:6}},'Reset your password'),
-        React.createElement('div',{style:{fontSize:13,color:'var(--text2)',marginBottom:18}},'Enter the email address on your account and we\'ll verify it.'),
+        React.createElement('div',{style:{fontSize:13,color:'var(--text2)',marginBottom:18}},'Enter your email and we\'ll send you a link to set a new password.'),
         React.createElement('div',{className:'sg2'},
           React.createElement('label',null,'Email address'),
           React.createElement('input',{value:forgotEmail,onChange:e=>setForgotEmail(e.target.value),
-            type:'email',placeholder:'you@company.com',autoFocus:true,
-            onKeyDown:e=>e.key==='Enter'&&handleForgotStep1()})),
+            type:'email',placeholder:'you@company.com',autoFocus:true,autoComplete:'email',
+            onKeyDown:e=>e.key==='Enter'&&sendReset()})),
         forgotErr&&React.createElement('div',{style:{color:'var(--danger)',fontSize:12,marginTop:8}},forgotErr),
         React.createElement('div',{style:{display:'flex',gap:10,marginTop:18,justifyContent:'flex-end'}},
           React.createElement('button',{onClick:closeForgot},'Cancel'),
-          React.createElement('button',{className:'pri',onClick:handleForgotStep1,disabled:forgotLoading},
-            forgotLoading?React.createElement(Spinner):'Find my account →'))),
-
-      /* Step 2 — first confirmation */
-      forgotStep===2&&React.createElement('div',null,
-        React.createElement('div',{style:{fontSize:16,fontWeight:600,marginBottom:6}},'Account found 👤'),
-        React.createElement('div',{style:{fontSize:13,color:'var(--text2)',marginBottom:6}},
-          'We found an account for ',React.createElement('strong',null,forgotName),'.'),
+          React.createElement('button',{className:'pri',onClick:sendReset,disabled:forgotLoading},
+            forgotLoading?React.createElement(Spinner):'Send reset link'))),
+      forgotSent&&React.createElement('div',null,
+        React.createElement('div',{style:{fontSize:16,fontWeight:600,marginBottom:8}},'Check your email'),
         React.createElement('div',{style:{fontSize:13,color:'var(--text2)',marginBottom:18}},
-          'Your password will be reset to ',React.createElement('strong',null,'000000'),'. Are you sure you want to continue?'),
-        React.createElement('div',{style:{display:'flex',gap:10,marginTop:4,justifyContent:'flex-end'}},
-          React.createElement('button',{onClick:closeForgot},'Cancel'),
-          React.createElement('button',{className:'pri',onClick:handleForgotConfirm},'Yes, reset my password →'))),
-
-      /* Step 3 — second confirmation */
-      forgotStep===3&&React.createElement('div',null,
-        React.createElement('div',{style:{fontSize:16,fontWeight:600,marginBottom:6}},'Are you absolutely sure? ⚠️'),
-        React.createElement('div',{style:{fontSize:13,color:'var(--text2)',marginBottom:18}},
-          'This will replace your current password. You\'ll need to sign in with ',
-          React.createElement('strong',null,'000000'),' and then update it from your profile.'),
-        React.createElement('div',{style:{display:'flex',gap:10,marginTop:4,justifyContent:'flex-end'}},
-          React.createElement('button',{onClick:closeForgot},'Cancel'),
-          React.createElement('button',{className:'pri',style:{background:'var(--danger)'},onClick:handleForgotConfirm,disabled:forgotLoading},
-            forgotLoading?React.createElement(Spinner):'Yes, I\'m sure — reset it'))),
-
-      /* Step 4 — success */
-      forgotStep===4&&React.createElement('div',null,
-        React.createElement('div',{style:{fontSize:32,marginBottom:10}},'✅'),
-        React.createElement('div',{style:{fontSize:16,fontWeight:600,marginBottom:8}},'Password reset!'),
-        React.createElement('div',{style:{fontSize:13,color:'var(--text2)',marginBottom:8}},
-          'Hi ',React.createElement('strong',null,forgotName),', your password has been reset to:'),
-        React.createElement('div',{style:{fontFamily:'var(--mono)',fontSize:28,fontWeight:700,
-          letterSpacing:6,textAlign:'center',padding:'16px',margin:'8px 0',
-          background:'var(--bg)',borderRadius:'var(--r)',border:'2px dashed var(--border2)',
-          color:'var(--accent)'}},'000000'),
-        React.createElement('div',{style:{fontSize:12,color:'var(--text3)',marginBottom:18}},
-          'Sign in with this password, then go to your profile to set a new one.'),
+          'If an account exists for ',React.createElement('strong',null,forgotEmail.trim()),
+          ', a password reset link is on its way. Check your spam folder if you don\'t see it in a few minutes.'),
         React.createElement('div',{style:{display:'flex',justifyContent:'flex-end'}},
-          React.createElement('button',{className:'pri',onClick:()=>{closeForgot();setF(p=>({...p,email:forgotEmail,pass:''}));}},'Sign in now →')))));
+          React.createElement('button',{className:'pri',onClick:()=>{closeForgot();setMode('login');setF(p=>({...p,email:forgotEmail.trim(),pass:''}));}},'Back to sign in')))));
 
   return React.createElement('div',{style:{maxWidth:420,margin:'60px auto',padding:'0 20px'}},
     forgotModal,
     React.createElement('div',{className:'card',style:{padding:'36px'}},
       React.createElement('div',{style:{marginBottom:26,textAlign:'center'}},
-        React.createElement('img',{src:ESA_LOGO,alt:'ESA Construction',style:{height:72,width:'auto',objectFit:'contain',marginBottom:16,display:'block',margin:'0 auto 16px'}}),
-        React.createElement('div',{style:{fontSize:13,color:'var(--text2)',marginTop:6}},'Sign in to continue')
+        React.createElement('img',{src:ESA_LOGO,alt:'ESA Construction',style:{height:72,width:'auto',objectFit:'contain',display:'block',margin:'0 auto 16px'}}),
+        React.createElement('div',{style:{fontSize:13,color:'var(--text2)',marginTop:6}},mode==='login'?'Sign in to continue':'Request access to the portal')
       ),
       React.createElement('div',{style:{display:'flex',gap:4,marginBottom:22,background:'var(--bg)',borderRadius:'var(--r)',padding:4}},
-        ['login','signup'].map(m=>React.createElement('button',{key:m,onClick:()=>{setMode(m);setErr('');},
+        ['login','signup'].map(m=>React.createElement('button',{key:m,onClick:()=>{setMode(m);setErr('');setInfo('');},
           style:{flex:1,padding:'7px',fontSize:13,border:'none',borderRadius:'var(--r)',cursor:'pointer',
                  background:mode===m?'var(--surface)':'transparent',
                  fontWeight:mode===m?600:400,color:mode===m?'var(--text)':'var(--text2)',
                  transition:'background .15s',boxShadow:mode===m?'0 1px 3px rgba(0,0,0,.08)':'none'}},
           m==='login'?'Sign in':'Create account'))
       ),
-      err&&React.createElement('div',{style:{background:'var(--danger-bg)',color:'var(--danger)',borderRadius:'var(--r)',padding:'9px 12px',fontSize:12,marginBottom:14,display:'flex',alignItems:'center',gap:6}},
+      err&&React.createElement('div',{role:'alert',style:{background:'var(--danger-bg)',color:'var(--danger)',borderRadius:'var(--r)',padding:'9px 12px',fontSize:12,marginBottom:14,display:'flex',alignItems:'center',gap:6}},
         React.createElement('i',{className:'ti ti-alert-circle',style:{fontSize:14}}),err),
+      info&&React.createElement('div',{style:{background:'var(--accent-light)',color:'var(--accent)',borderRadius:'var(--r)',padding:'9px 12px',fontSize:12,marginBottom:14}},info),
+      mode==='signup'&&React.createElement('div',{style:{fontSize:12,color:'var(--text2)',background:'var(--surface2)',border:'1px solid var(--border)',borderRadius:'var(--r)',padding:'9px 12px',marginBottom:14,lineHeight:1.5}},
+        'Already use the portal? You don\'t need a new account. ',
+        React.createElement('button',{className:'ghost',onClick:()=>{setMode('login');setErr('');setInfo('');},
+          style:{display:'inline',padding:0,minHeight:0,fontSize:12,fontWeight:600,color:'var(--accent)',textDecoration:'underline',border:'none',background:'none'}},
+          'Sign in'),
+        ' with your usual email and password. New here? Fill this in; an ESA admin approves new accounts.'),
       React.createElement('div',{className:'sg'},
         mode==='signup'&&React.createElement('div',null,
           React.createElement('label',null,'Full name'),
-          React.createElement('input',{value:f.name,onChange:upd('name'),placeholder:'Jane Smith'})),
+          React.createElement('input',{value:f.name,onChange:upd('name'),placeholder:'Jane Smith',autoComplete:'name'})),
         mode==='signup'&&React.createElement('div',null,
           React.createElement('label',null,'Company'),
-          React.createElement('input',{value:f.company,onChange:upd('company'),placeholder:'Company name'})),
+          React.createElement('input',{value:f.company,onChange:upd('company'),placeholder:'Company name',autoComplete:'organization'})),
         mode==='signup'&&React.createElement('div',null,
-          React.createElement('label',null,'Role'),
+          React.createElement('label',null,'Role (an admin confirms this)'),
           React.createElement('select',{value:f.role,onChange:upd('role')},
             ROLES.map(r=>React.createElement('option',{key:r},r)))),
         mode==='signup'&&f.role==='General Contractor'&&React.createElement('div',null,
@@ -1193,14 +1400,15 @@ function AuthScreen({onAuth}){
             GC_SUBROLES.map(r=>React.createElement('option',{key:r,value:r},r)))),
         React.createElement('div',null,
           React.createElement('label',null,'Email address'),
-          React.createElement('input',{value:f.email,onChange:upd('email'),placeholder:'you@company.com',type:'email'})),
+          React.createElement('input',{value:f.email,onChange:upd('email'),placeholder:'you@company.com',type:'email',autoComplete:'email'})),
         React.createElement('div',null,
           React.createElement('label',null,'Password'),
-          React.createElement('input',{value:f.pass,onChange:upd('pass'),placeholder:mode==='signup'?'Min. 6 characters':'Password',type:'password',
+          React.createElement('input',{value:f.pass,onChange:upd('pass'),placeholder:mode==='signup'?'Min. 8 characters':'Password',type:'password',
+            autoComplete:mode==='signup'?'new-password':'current-password',
             onKeyDown:e=>e.key==='Enter'&&mode==='login'&&submit()})),
         mode==='signup'&&React.createElement('div',null,
           React.createElement('label',null,'Confirm password'),
-          React.createElement('input',{value:f.pass2,onChange:upd('pass2'),placeholder:'Repeat password',type:'password',
+          React.createElement('input',{value:f.pass2,onChange:upd('pass2'),placeholder:'Repeat password',type:'password',autoComplete:'new-password',
             onKeyDown:e=>e.key==='Enter'&&submit()})),
         React.createElement('button',{className:'pri',onClick:submit,disabled:loading,
           style:{padding:'10px',fontSize:14,marginTop:4,justifyContent:'center'}},
@@ -1213,6 +1421,61 @@ function AuthScreen({onAuth}){
       )
     )
   );
+}
+
+/* Shown after sign-in until the email is verified and an admin approves the account */
+function PendingScreen({fbUser,onRecheck}){
+  const [req,setReq]=useState(undefined);
+  const [busy,setBusy]=useState(false);
+  const [msg,setMsg]=useState('');
+  const [f,setF]=useState({name:'',company:'',role:ROLES[0],subRole:''});
+  const verified=fbUser.emailVerified;
+  useEffect(()=>{ fbGetMyRequest(fbUser.uid).then(setReq).catch(()=>setReq(null)); },[fbUser.uid]);
+
+  const resend=async()=>{
+    setBusy(true);setMsg('');
+    try{ await fbUser.sendEmailVerification(); setMsg('Verification email sent to '+fbUser.email+'.'); }
+    catch(x){ setMsg(authErrMsg(x)); }
+    setBusy(false);
+  };
+  const recheck=async()=>{ setBusy(true);setMsg(''); await onRecheck(); setBusy(false); };
+  const sendRequest=async()=>{
+    if(!f.name.trim()||!f.company.trim()){setMsg('Name and company are required.');return;}
+    setBusy(true);
+    const r={email:(fbUser.email||'').toLowerCase(),name:f.name.trim(),company:f.company.trim(),role:f.role,
+             subRole:(f.role==='General Contractor'?f.subRole:''),requestedAt:Date.now()};
+    try{ await fbSetRequest(fbUser.uid,r); setReq(r); setMsg(''); }catch(x){ setMsg(authErrMsg(x)); }
+    setBusy(false);
+  };
+
+  const step=(done,label,sub)=>React.createElement('div',{style:{display:'flex',gap:10,alignItems:'flex-start',marginBottom:12}},
+    React.createElement('i',{className:'ti '+(done?'ti-circle-check':'ti-circle-dashed'),style:{fontSize:20,color:done?'var(--accent)':'var(--text3)',flexShrink:0}}),
+    React.createElement('div',null,
+      React.createElement('div',{style:{fontSize:13,fontWeight:600}},label),
+      sub&&React.createElement('div',{style:{fontSize:12,color:'var(--text2)',marginTop:2}},sub)));
+
+  return React.createElement('div',{style:{maxWidth:460,margin:'60px auto',padding:'0 20px'}},
+    React.createElement('div',{className:'card',style:{padding:'32px'}},
+      React.createElement('img',{src:ESA_LOGO,alt:'ESA Construction',style:{height:56,width:'auto',display:'block',margin:'0 auto 18px'}}),
+      React.createElement('div',{style:{fontSize:17,fontWeight:600,marginBottom:4,textAlign:'center'}},'Almost there'),
+      React.createElement('div',{style:{fontSize:13,color:'var(--text2)',marginBottom:22,textAlign:'center'}},'Signed in as ',React.createElement('strong',null,fbUser.email)),
+      step(true,'Account created'),
+      step(verified,'Verify your email', verified?null:'Click the link we emailed you, then press "I\'ve verified".'),
+      step(!!req,'Access request sent', req?('Requested role: '+req.role+(req.subRole?' – '+req.subRole:'')):'Tell us who you are below.'),
+      step(false,'Admin approval','An ESA admin will approve your account and assign your projects.'),
+      req===null&&React.createElement('div',{className:'sg',style:{marginTop:8,marginBottom:8}},
+        React.createElement('div',null,React.createElement('label',null,'Full name'),
+          React.createElement('input',{value:f.name,onChange:e=>setF(p=>({...p,name:e.target.value}))})),
+        React.createElement('div',null,React.createElement('label',null,'Company'),
+          React.createElement('input',{value:f.company,onChange:e=>setF(p=>({...p,company:e.target.value}))})),
+        React.createElement('div',null,React.createElement('label',null,'Role'),
+          React.createElement('select',{value:f.role,onChange:e=>setF(p=>({...p,role:e.target.value}))},ROLES.map(r=>React.createElement('option',{key:r},r)))),
+        React.createElement('button',{className:'pri',onClick:sendRequest,disabled:busy},'Send access request')),
+      msg&&React.createElement('div',{style:{fontSize:12,color:'var(--text2)',margin:'10px 0'}},msg),
+      React.createElement('div',{style:{display:'flex',gap:8,marginTop:18,flexWrap:'wrap',justifyContent:'flex-end'}},
+        React.createElement('button',{className:'ghost',onClick:()=>auth.signOut()},'Sign out'),
+        !verified&&React.createElement('button',{onClick:resend,disabled:busy},'Resend email'),
+        React.createElement('button',{className:'pri',onClick:recheck,disabled:busy},busy?React.createElement(Spinner):null,verified?'Check again':'I\'ve verified'))));
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -1261,7 +1524,8 @@ function FileDropZone({onFile,file}){
                 style:{border:'none',background:'none',color:'var(--danger)',padding:'2px 6px',fontSize:13,cursor:'pointer'}},'✕'))
           :React.createElement('div',null,
               React.createElement('i',{className:'ti ti-upload',style:{fontSize:20,display:'block',marginBottom:4}}),
-              'Click or drag to attach a file',
+              React.createElement('span',{className:'desktop-only'},'Click or drag to attach a file'),
+              React.createElement('span',{className:'mobile-only',style:{fontWeight:600}},'Tap to take a photo or choose a file'),
               React.createElement('div',{style:{fontSize:11,marginTop:2,color:'var(--text3)'}},
                 'PDF, DWG, images and more — up to 50 MB via Supabase Storage'))
     ),
@@ -1273,18 +1537,13 @@ function FileDropZone({onFile,file}){
 function isCloudinaryUrl(url){ return url&&url.includes('cloudinary.com'); }
 
 /* Helper: get the best download URL for an attachment */
+/* Files are private now: these return the storage path (truthy) instead of a public URL */
 function getDownloadUrl(attachment){
   if(!attachment)return null;
-  const url=attachment.downloadUrl||attachment.url||null;
-  if(isCloudinaryUrl(url))return null;
-  return url;
+  if(isCloudinaryUrl(attachment.downloadUrl||attachment.url))return null;
+  return attachmentPath(attachment);
 }
-function getViewUrl(attachment){
-  if(!attachment)return null;
-  const url=attachment.url||null;
-  if(isCloudinaryUrl(url))return null;
-  return url;
-}
+function getViewUrl(attachment){ return getDownloadUrl(attachment); }
 
 function FileDownloadBtn({attachment}){
   if(!attachment)return null;
@@ -1313,11 +1572,8 @@ function FileDownloadBtn({attachment}){
         React.createElement('i',{className:'ti ti-download',style:{fontSize:12}}),' Download'));
   }
 
-  const handleView=e=>{e.stopPropagation();if(viewUrl)window.open(viewUrl,'_blank');};
-  const handleDownload=e=>{
-    e.stopPropagation();
-    if(dlUrl){const a=document.createElement('a');a.href=dlUrl;a.download=attachment.name;a.target='_blank';a.click();}
-  };
+  const handleView=e=>{e.stopPropagation();if(viewUrl)openAttachment(attachment,false);};
+  const handleDownload=e=>{e.stopPropagation();if(dlUrl)openAttachment(attachment,true);};
 
   return React.createElement('div',{style:{display:'inline-flex',gap:4,alignItems:'center',flexWrap:'wrap'}},
     viewUrl&&React.createElement('button',{onClick:handleView,title:'Open in browser',
@@ -1344,7 +1600,7 @@ function StatCard({icon,label,value,accent}){
 function Dashboard({stats,submittals,setView}){
   const recent=[...submittals].sort((a,b)=>b.id-a.id).slice(0,7);
   return React.createElement('div',null,
-    React.createElement('div',{style:{display:'flex',gap:10,marginBottom:20,flexWrap:'wrap'}},
+    React.createElement('div',{className:'stat-grid',style:{display:'flex',gap:10,marginBottom:20,flexWrap:'wrap'}},
       React.createElement(StatCard,{icon:'ti-file-description',label:'Total submittals',value:stats.total}),
       React.createElement(StatCard,{icon:'ti-clock',label:'Pending review',value:stats.pending,accent:'var(--warn)'}),
       React.createElement(StatCard,{icon:'ti-circle-check',label:'Approved',value:stats.approved,accent:'var(--success)'}),
@@ -1356,7 +1612,7 @@ function Dashboard({stats,submittals,setView}){
       recent.length===0
         ?React.createElement('div',{style:{padding:'40px',textAlign:'center',color:'var(--text3)',fontSize:13}},'No submittals yet.')
         :React.createElement('div',null,recent.map((s,i)=>
-          React.createElement('div',{key:s.id,style:{padding:'11px 16px',borderBottom:i<recent.length-1?'1px solid var(--border)':'none',display:'flex',justifyContent:'space-between',alignItems:'center',gap:12}},
+          React.createElement('div',{key:s.id,onClick:()=>setView('log'),style:{cursor:'pointer',padding:'12px 16px',borderBottom:i<recent.length-1?'1px solid var(--border)':'none',display:'flex',justifyContent:'space-between',alignItems:'center',gap:12}},
             React.createElement('div',{style:{flex:1,minWidth:0}},
               React.createElement('div',{style:{fontSize:13,fontWeight:500,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}},
                 React.createElement('span',{style:{fontFamily:'var(--mono)',color:'var(--text3)',marginRight:8,fontSize:11}},s.specSection),s.sectionTitle),
@@ -1576,7 +1832,8 @@ function LogView({submittals,filterDiv,setFilterDiv,filterStatus,setFilterStatus
   const [confirmDel,setConfirmDel]=useState(null);
   const [showExportMenu,setShowExportMenu]=useState(false);
 
-  const exportToExcel=()=>{
+  const exportToExcel=async()=>{
+    try{ await loadLib('xlsx'); }catch(e){ toast(e.message,'error'); return; }
     const rows=submittals.map(s=>({
       '#':s.no,
       'Spec Section':s.specSection,
@@ -1594,7 +1851,7 @@ function LogView({submittals,filterDiv,setFilterDiv,filterStatus,setFilterStatus
       'Date Reviewed':s.dateReviewed||'',
       'Notes':s.notes||'',
       'Review File':s.reviewAttachment?s.reviewAttachment.name:'',
-      'Review File URL':s.reviewAttachment?(s.reviewAttachment.downloadUrl||s.reviewAttachment.url||''):'',
+      'Review File':s.reviewAttachment?(s.reviewAttachment.name||'Attached')+' (open in portal)':'',
     }));
     const ws=XLSX.utils.json_to_sheet(rows);
     const colWidths=[{wch:5},{wch:14},{wch:30},{wch:8},{wch:40},{wch:20},{wch:22},{wch:20},{wch:20},{wch:22},{wch:14},{wch:18},{wch:20},{wch:14},{wch:30},{wch:24},{wch:50}];
@@ -1604,8 +1861,9 @@ function LogView({submittals,filterDiv,setFilterDiv,filterStatus,setFilterStatus
     XLSX.writeFile(wb,'Submittal_Log_'+new Date().toISOString().slice(0,10)+'.xlsx');
   };
 
-  const exportCoverSheets=()=>{
+  const exportCoverSheets=async()=>{
     if(!submittals.length) return;
+    try{ await loadLib('jspdf'); }catch(e){ toast(e.message,'error'); return; }
     const doc=generateSubmittalCoverSheets(submittals, project?.name||'');
     doc.save('ESA_Cover_Sheets_'+new Date().toISOString().slice(0,10)+'.pdf');
   };
@@ -1633,7 +1891,7 @@ function LogView({submittals,filterDiv,setFilterDiv,filterStatus,setFilterStatus
           /* Primary: Excel */
           React.createElement('button',{onClick:exportToExcel,
             title:'Export log to Excel',
-            style:{padding:'9px 16px',fontSize:13,fontWeight:600,background:'#5b9bd5',color:'#fff',
+            style:{padding:'9px 16px',fontSize:13,fontWeight:600,background:'var(--accent)',color:'#fff',
               border:'none',borderRight:'1px solid rgba(255,255,255,.25)',display:'flex',alignItems:'center',
               gap:7,cursor:'pointer',whiteSpace:'nowrap'}},
             React.createElement('i',{className:'ti ti-file-spreadsheet',style:{fontSize:16}}),
@@ -1642,11 +1900,11 @@ function LogView({submittals,filterDiv,setFilterDiv,filterStatus,setFilterStatus
           React.createElement('button',{
             onClick:()=>setShowExportMenu(m=>!m),
             title:'More export options',
-            style:{padding:'9px 14px',fontSize:14,fontWeight:700,background:'#5b9bd5',color:'#fff',
+            style:{padding:'9px 14px',fontSize:14,fontWeight:700,background:'var(--accent)',color:'#fff',
               border:'none',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',
               lineHeight:1,minWidth:38},
-            onMouseEnter:e=>e.currentTarget.style.background='#4a87c0',
-            onMouseLeave:e=>e.currentTarget.style.background='#5b9bd5'},
+            onMouseEnter:e=>e.currentTarget.style.background='var(--accent-h)',
+            onMouseLeave:e=>e.currentTarget.style.background='var(--accent)'},
             React.createElement('span',{style:{display:'inline-block',
               transition:'transform .15s',transform:showExportMenu?'rotate(180deg)':'rotate(0deg)',
               fontSize:12}},'\u25BC'))),
@@ -1670,8 +1928,8 @@ function LogView({submittals,filterDiv,setFilterDiv,filterStatus,setFilterStatus
             onMouseLeave:e=>e.currentTarget.style.background='transparent'},
             React.createElement('i',{className:'ti '+opt.icon,style:{fontSize:15,color:'var(--accent)',flexShrink:0}}),
             opt.label))))),
-    React.createElement('div',{style:{display:'flex',gap:10,marginBottom:14,flexWrap:'wrap',alignItems:'center'}},
-      React.createElement('input',{value:search,onChange:e=>setSearch(e.target.value),placeholder:'Search…',style:{width:180}}),
+    React.createElement('div',{className:'filters',style:{display:'flex',gap:10,marginBottom:14,flexWrap:'wrap',alignItems:'center'}},
+      React.createElement('input',{value:search,onChange:e=>setSearch(e.target.value),placeholder:'Search…',type:'search',enterKeyHint:'search',style:{width:180}}),
       React.createElement('select',{value:filterDiv,onChange:e=>setFilterDiv(e.target.value),style:{minWidth:160}},
         React.createElement('option',{value:'all'},'All divisions'),
         DIVISIONS.map(d=>{
@@ -1684,7 +1942,37 @@ function LogView({submittals,filterDiv,setFilterDiv,filterStatus,setFilterStatus
         submittals.length+' item'+(submittals.length!==1?'s':''))),
     submittals.length===0
       ?React.createElement('div',{style:{textAlign:'center',padding:'60px',color:'var(--text3)',fontSize:13}},'No submittals match.')
-      :React.createElement('div',{className:'card',style:{overflowX:'auto'}},
+      :React.createElement(React.Fragment,null,
+      /* Phones: one card per submittal */
+      React.createElement('div',{className:'mobile-block'},
+        submittals.map(s=>React.createElement('div',{key:s.id,className:'log-card'},
+          React.createElement('div',{className:'lc-top'},
+            React.createElement('span',{className:'lc-no'},'#'+s.no),
+            React.createElement('span',{className:'lc-sec'},s.specSection),
+            React.createElement('span',{style:{flex:1}}),
+            React.createElement(Badge,{status:s.status})),
+          React.createElement('div',{className:'lc-title'},s.sectionTitle),
+          s.description&&React.createElement('div',{className:'lc-desc'},s.description),
+          React.createElement('div',{className:'lc-meta'},
+            React.createElement('strong',{style:{color:'var(--text2)',fontWeight:600}},s.submittedBy),' → ',s.sendToName||'—',
+            React.createElement('br'),'Sent ',s.dateSubmitted,
+            s.reviewedBy&&React.createElement(React.Fragment,null,' · Reviewed by ',s.reviewedBy,s.dateReviewed?' '+s.dateReviewed:'')),
+          s.notes&&React.createElement('div',{className:'lc-meta',style:{marginTop:4}},'Notes: ',s.notes),
+          s.attachment&&React.createElement('div',{className:'lc-file'},
+            React.createElement('i',{className:'ti ti-paperclip',style:{fontSize:16,color:'var(--accent)'}}),
+            React.createElement('span',null,s.attachment.name),
+            React.createElement(FileDownloadBtn,{attachment:s.attachment})),
+          s.reviewAttachment&&React.createElement('div',{className:'lc-file'},
+            React.createElement('i',{className:'ti ti-file-check',style:{fontSize:16,color:'var(--success)'}}),
+            React.createElement('span',null,'Review: '+s.reviewAttachment.name),
+            React.createElement(FileDownloadBtn,{attachment:s.reviewAttachment})),
+          ((canReview&&(s.status==='Pending'||s.status==='Under Review'))||isAdmin)&&React.createElement('div',{className:'lc-actions'},
+            canReview&&(s.status==='Pending'||s.status==='Under Review')
+              &&React.createElement('button',{className:'pri',onClick:()=>onClickReview(s)},React.createElement('i',{className:'ti ti-clipboard-check',style:{fontSize:18}}),'Review'),
+            isAdmin&&React.createElement('button',{className:'danger',onClick:()=>setConfirmDel(s),'aria-label':'Delete submittal',title:'Delete submittal',style:{width:48,justifyContent:'center',padding:0}},
+              React.createElement('i',{className:'ti ti-trash',style:{fontSize:18}})))))),
+      /* Desktop: full table */
+      React.createElement('div',{className:'card desktop-only',style:{overflowX:'auto'}},
         React.createElement('table',null,
           React.createElement('thead',null,React.createElement('tr',null,
             ['#','Section','Description','From','To','Date','File','Status','Reviewed','Review File',''].map((h,i)=>
@@ -1727,7 +2015,7 @@ function LogView({submittals,filterDiv,setFilterDiv,filterStatus,setFilterStatus
                     &&React.createElement('button',{onClick:()=>onClickReview(s),style:{fontSize:11,padding:'4px 10px'}},'Review'),
                   isAdmin&&React.createElement('button',{onClick:()=>setConfirmDel(s),
                     className:'danger',style:{fontSize:11,padding:'4px 8px'},title:'Delete submittal'},
-                    React.createElement('svg',{width:15,height:15,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','strokeWidth':2,'strokeLinecap':'round','strokeLinejoin':'round','aria-hidden':'true',style:{display:'inline-block',verticalAlign:'middle',flexShrink:0}},React.createElement('path',{d:'M3 6h18'}),React.createElement('path',{d:'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'}),React.createElement('line',{x1:10,y1:11,x2:10,y2:17}),React.createElement('line',{x1:14,y1:11,x2:14,y2:17})))))))))))
+                    React.createElement('svg',{width:15,height:15,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','strokeWidth':2,'strokeLinecap':'round','strokeLinejoin':'round','aria-hidden':'true',style:{display:'inline-block',verticalAlign:'middle',flexShrink:0}},React.createElement('path',{d:'M3 6h18'}),React.createElement('path',{d:'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'}),React.createElement('line',{x1:10,y1:11,x2:10,y2:17}),React.createElement('line',{x1:14,y1:11,x2:14,y2:17}))))))))))))
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -1884,6 +2172,50 @@ function AdminPanel({submittals,onDeleteSubmittal,onSaveSubmittals}){
   const [jobModal,setJobModal]=useState(null);   /* user being assigned to jobs */
   const [jobSel,setJobSel]=useState([]);
   const [jobSaving,setJobSaving]=useState(false);
+
+  /* ── Access requests & server-side roles (ep_requests / ep_access) ── */
+  const [requests,setRequests]=useState({});
+  const [accessMap,setAccessMap]=useState({});
+  const [approveRole,setApproveRole]=useState({});
+  const reloadAccess=useCallback(async()=>{
+    const [r,a]=await Promise.all([fbGetRequests(),fbGetAllAccess()]);
+    setRequests(r||{});setAccessMap(a||{});
+  },[]);
+  useEffect(()=>{reloadAccess();},[reloadAccess]);
+  /* Switch-over step: delete the old, readable passwords from every profile.
+     Run only after the new version is live — the old portal still signs in with them. */
+  const legacyPassCount=Object.values(users).filter(u=>u&&u.passHash!==undefined).length;
+  const handlePurgeOldPasswords=async()=>{
+    if(!window.confirm('Delete the old stored passwords from all '+legacyPassCount+' profiles? Do this only after the new portal is live: the old version of the portal cannot sign anyone in afterwards.'))return;
+    const all=await fbGetUsers(); let n=0;
+    Object.keys(all).forEach(k=>{ if(all[k]&&all[k].passHash!==undefined){ const {passHash,...rest}=all[k]; all[k]=rest; n++; } });
+    if(n){ await fbSetUsers(all); setUsers(all); }
+    toast('Removed old stored passwords from '+n+' profile'+(n!==1?'s':'')+'.','success');
+  };
+  const handleApprove=async(uid,req)=>{
+    const all=await fbGetUsers();
+    const key=(req.email||'').toLowerCase();
+    const existing=all[key];
+    const role=approveRole[uid]||(existing&&existing.role)||req.role;
+    const subRole=role==='General Contractor'?((existing&&existing.subRole)||req.subRole||''):'';
+    /* passHash is kept until the switch-over so the old live portal keeps working */
+    const base=existing||{id:'u_'+Date.now(),name:req.name,company:req.company,email:key,jobIds:[]};
+    all[key]={...base,uid,role,subRole,isAdmin:false};
+    await fbSetAccess(uid,{email:key,role,subRole,approved:true,isAdmin:false,approvedAt:Date.now()});
+    await fbSetUsers(all);
+    await fbRemoveRequest(uid);
+    setUsers(all); reloadAccess();
+    toast((all[key].name||key)+' approved'+(existing?' — existing profile reconnected.':'.'),'success');
+  };
+  const handleDeny=async uid=>{ await fbRemoveRequest(uid); reloadAccess(); toast('Request removed.','success'); };
+  const handleToggleAdmin=async u=>{
+    if(!u.uid){toast(u.name+' has not signed in with the new login yet.','error');return;}
+    const acc=accessMap[u.uid]; if(!acc){toast('No access record for this user.','error');return;}
+    const next=!(acc.isAdmin===true);
+    if(!next&&Object.values(accessMap).filter(a=>a&&a.isAdmin===true).length<=1){toast('There must be at least one admin.','error');return;}
+    await fbUpdateAccess(u.uid,{isAdmin:next});
+    reloadAccess(); toast(next?('Admin rights given to '+u.name+'.'):('Admin rights removed from '+u.name+'.'),'success');
+  };
   const PROJ_COLORS=['#5b9bd5','#1a44a8','#8a3a00','#6a1a8a','#8a1a1a','#1a6a7a','#5a5a00'];
 
   const reloadUsers=useCallback(async()=>{const u=await fbGetUsers();setUsers(u);},[]);
@@ -1900,17 +2232,15 @@ function AdminPanel({submittals,onDeleteSubmittal,onSaveSubmittals}){
   };
 
   const handleResetPass=async()=>{
-    if(!newPass||newPass.length<6){toast('Password must be at least 6 characters.','error');return;}
-    const all=await fbGetUsers();
-    all[resetModal.email]={...all[resetModal.email],passHash:btoa(unescape(encodeURIComponent(newPass)))};
-    await fbSetUsers(all);
-    setUsers(all);
+    try{ await auth.sendPasswordResetEmail(resetModal.email); toast('Reset link sent to '+resetModal.email+'.','success'); }
+    catch(e){ toast(authErrMsg(e),'error'); }
     setResetModal(null);setNewPass('');
-    toast('Password reset for '+resetModal.name,'success');
   };
 
   const handleDeleteUser=async key=>{
     const all=await fbGetUsers();
+    const uid=all[key]&&all[key].uid;
+    if(uid){ await fbRemoveAccess(uid); await fbRemoveRequest(uid); }
     delete all[key];
     await fbSetUsers(all);
     setUsers(all);
@@ -1924,6 +2254,7 @@ function AdminPanel({submittals,onDeleteSubmittal,onSaveSubmittals}){
       const updated={...all[key],role:newRole};
       if(newRole!=='General Contractor') updated.subRole='';
       all[key]=updated;
+      if(updated.uid) await fbUpdateAccess(updated.uid,{role:newRole,subRole:updated.subRole||''});
     }
     await fbSetUsers(all);
     setUsers(all);
@@ -1932,7 +2263,7 @@ function AdminPanel({submittals,onDeleteSubmittal,onSaveSubmittals}){
 
   const handleChangeSubRole=async(key,newSub)=>{
     const all=await fbGetUsers();
-    if(all[key]) all[key]={...all[key],subRole:newSub};
+    if(all[key]){ all[key]={...all[key],subRole:newSub}; if(all[key].uid) await fbUpdateAccess(all[key].uid,{subRole:newSub}); }
     await fbSetUsers(all);
     setUsers(all);
     toast(newSub?('Position set to '+newSub+'.'):'Position cleared.','success');
@@ -2060,7 +2391,8 @@ function AdminPanel({submittals,onDeleteSubmittal,onSaveSubmittals}){
     toast('Section removed.','success');
   };
 
-  const uList=Object.values(users).filter(u=>!u.isAdmin);
+  const uList=Object.values(users);
+  const notMigrated=uList.filter(u=>!u.uid);
   const emailConfigured=emailJsReady();
 
   return React.createElement('div',null,
@@ -2174,7 +2506,39 @@ function AdminPanel({submittals,onDeleteSubmittal,onSaveSubmittals}){
         React.createElement('i',{className:'ti ti-cloud-upload',style:{fontSize:16,marginTop:1,flexShrink:0}}),
         React.createElement('div',null,
           React.createElement('strong',null,'Supabase Storage active. '),
-          'Files upload to your Supabase project and are accessible to all team members.')),
+          'Files are stored privately. Only approved, signed-in team members can open them, through links that expire after 10 minutes.')),
+
+    /* ── Access requests ── */
+    Object.keys(requests).length>0&&React.createElement('div',{style:{fontSize:17,fontWeight:600,marginBottom:16}},'Access requests ('+Object.keys(requests).length+')'),
+    Object.keys(requests).length>0&&React.createElement('div',{className:'card',style:{marginBottom:24,overflowX:'auto'}},
+      React.createElement('table',null,
+        React.createElement('thead',null,React.createElement('tr',null,
+          ['Name','Company','Email','Existing profile','Role to give','Actions'].map(h=>React.createElement('th',{key:h},h)))),
+        React.createElement('tbody',null,
+          Object.entries(requests).map(([uid,r])=>{
+            const ex=users[(r.email||'').toLowerCase()];
+            const val=approveRole[uid]||(ex&&ex.role)||r.role;
+            return React.createElement('tr',{key:uid},
+              React.createElement('td',{style:{fontWeight:500}},r.name),
+              React.createElement('td',null,r.company),
+              React.createElement('td',{style:{fontFamily:'var(--mono)',fontSize:11,color:'var(--text2)'}},r.email),
+              React.createElement('td',{style:{fontSize:12}},ex?('Yes — '+(ex.role||'')+(ex.subRole?' · '+ex.subRole:'')):'New user'),
+              React.createElement('td',null,
+                React.createElement('select',{value:val,onChange:e=>setApproveRole(p=>({...p,[uid]:e.target.value})),
+                  style:{fontSize:12,padding:'4px 8px',borderRadius:'var(--r)',border:'1px solid var(--border)',background:'var(--surface)',color:'var(--text)'}},
+                  ROLES.map(x=>React.createElement('option',{key:x,value:x},x)))),
+              React.createElement('td',null,
+                React.createElement('div',{style:{display:'flex',gap:6}},
+                  React.createElement('button',{className:'pri',onClick:()=>handleApprove(uid,r),style:{fontSize:11,padding:'4px 10px'}},'Approve'),
+                  React.createElement('button',{onClick:()=>handleDeny(uid),style:{fontSize:11,padding:'4px 10px'}},'Deny'))));
+          })))),
+    legacyPassCount>0&&React.createElement('div',{style:{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',background:'var(--surface2)',border:'1px solid var(--border)',borderRadius:'var(--r)',padding:'10px 14px',marginBottom:16,fontSize:12}},
+      React.createElement('span',{style:{flex:1,minWidth:200}},legacyPassCount+' profile'+(legacyPassCount!==1?'s still hold':' still holds')+' an old stored password. Remove them as the last step of the switch-over, after the new portal is live.'),
+      React.createElement('button',{onClick:handlePurgeOldPasswords,style:{fontSize:11,padding:'4px 10px'}},'Remove old passwords')),
+    notMigrated.length>0&&React.createElement('div',{style:{background:'var(--warn-bg)',color:'var(--warn)',border:'1px solid #f0d080',borderRadius:'var(--r)',padding:'10px 14px',marginBottom:16,fontSize:12}},
+      React.createElement('strong',null,notMigrated.length+' user'+(notMigrated.length!==1?'s have':' has')+' not moved to the new secure login yet: '),
+      notMigrated.map(u=>u.name).join(', '),
+      '. Run the "move accounts" tool again before the switch-over (it keeps their current password), or ask them to use "Create account" and approve them here.'),
 
     /* ── Registered users ── */
     React.createElement('div',{style:{fontSize:17,fontWeight:600,marginBottom:16}},'Registered users'),
@@ -2227,8 +2591,12 @@ function AdminPanel({submittals,onDeleteSubmittal,onSaveSubmittals}){
                   on?'On':'Off'); })()),
               React.createElement('td',null,
                 React.createElement('div',{style:{display:'flex',gap:6}},
+                  React.createElement('button',{onClick:()=>handleToggleAdmin(u),disabled:!u.uid,
+                    title:u.uid?'Give or remove admin rights':'Not on the new login yet',style:{fontSize:11,padding:'4px 10px'}},
+                    React.createElement('i',{className:'ti ti-shield',style:{fontSize:12}}),
+                    (u.uid&&accessMap[u.uid]&&accessMap[u.uid].isAdmin===true)?'Admin ✓':'Make admin'),
                   React.createElement('button',{onClick:()=>{setResetModal(u);setNewPass('');},style:{fontSize:11,padding:'4px 10px'}},
-                    React.createElement('i',{className:'ti ti-key',style:{fontSize:12}}),'Reset password'),
+                    React.createElement('i',{className:'ti ti-key',style:{fontSize:12}}),'Send reset link'),
                   React.createElement('button',{onClick:()=>setConfirmDel(u),className:'danger',style:{fontSize:11,padding:'4px 10px'}},
                     React.createElement('svg',{width:15,height:15,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','strokeWidth':2,'strokeLinecap':'round','strokeLinejoin':'round','aria-hidden':'true',style:{display:'inline-block',verticalAlign:'middle',flexShrink:0}},React.createElement('path',{d:'M3 6h18'}),React.createElement('path',{d:'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'}),React.createElement('line',{x1:10,y1:11,x2:10,y2:17}),React.createElement('line',{x1:14,y1:11,x2:14,y2:17})),'Remove')))))))),
 
@@ -2292,18 +2660,15 @@ function AdminPanel({submittals,onDeleteSubmittal,onSaveSubmittals}){
         !emailConfigured&&React.createElement('span',{style:{fontSize:12,color:'var(--warn)'}},
           React.createElement('i',{className:'ti ti-alert-circle',style:{marginRight:4}}),'Configure EmailJS first'))),
 
-    /* Firebase setup instructions */
-    React.createElement('div',{style:{fontSize:17,fontWeight:600,marginBottom:14,marginTop:28}},'Firebase real-time sync setup (5 min)'),
+    /* Security notes (replaces the old "test mode" setup steps) */
+    React.createElement('div',{style:{fontSize:17,fontWeight:600,marginBottom:14,marginTop:28}},'How access is protected'),
     React.createElement('div',{className:'card',style:{padding:'20px',marginBottom:24}},
-      React.createElement('div',{style:{fontSize:13,color:'var(--text2)',marginBottom:12,display:'flex',alignItems:'center',gap:8}},
-        React.createElement('i',{className:'ti ti-database',style:{fontSize:15,color:'var(--accent)'}}),
-        'Required to sync submittals and users across all team members. Free tier is plenty for this project.'),
-      React.createElement('ol',{style:{fontSize:13,color:'var(--text2)',lineHeight:2,paddingLeft:20}},
-        React.createElement('li',null,'Go to ',React.createElement('a',{href:'https://console.firebase.google.com',target:'_blank',style:{color:'var(--accent)'}},'console.firebase.google.com'),' and create a new project.'),
-        React.createElement('li',null,'Click the ',React.createElement('strong',null,'</>  Web'),' icon to register a web app. Copy the ',React.createElement('code',{style:{fontFamily:'var(--mono)',fontSize:12}},'firebaseConfig'),' object shown.'),
-        React.createElement('li',null,'In the left sidebar go to ',React.createElement('strong',null,'Build → Realtime Database → Create database'),'. Choose your region and start in ',React.createElement('strong',null,'"test mode"'),' (allows reads/writes while you set up).'),
-        React.createElement('li',null,'Open this HTML file in a text editor, find the ',React.createElement('code',{style:{fontFamily:'var(--mono)',fontSize:12}},'FIREBASE_CONFIG'),' block near the top, and paste in your values.'),
-        React.createElement('li',null,'Save and re-upload the file to GitHub. All users will now share the same live database automatically.'))),
+      React.createElement('ul',{style:{fontSize:13,color:'var(--text2)',lineHeight:1.9,paddingLeft:20}},
+        React.createElement('li',null,'Sign-in uses Firebase Authentication. Passwords are never stored in the database, and admins never see them.'),
+        React.createElement('li',null,'New accounts must verify their email and be approved here before they can see anything.'),
+        React.createElement('li',null,'Roles and admin rights live in ',React.createElement('code',{style:{fontFamily:'var(--mono)',fontSize:12}},'ep_access'),', which only admins can change.'),
+        React.createElement('li',null,'The database rules are in ',React.createElement('code',{style:{fontFamily:'var(--mono)',fontSize:12}},'portal-security/database.rules.json'),'. Never switch the database to "test mode".'),
+        React.createElement('li',null,'Files are in a private Supabase bucket and are opened through short-lived signed links.'))),
 
     /* EmailJS setup instructions */
     React.createElement('div',{style:{fontSize:17,fontWeight:600,marginBottom:14}},'EmailJS setup (2 min)'),
@@ -2320,30 +2685,13 @@ function AdminPanel({submittals,onDeleteSubmittal,onSaveSubmittals}){
           ' block near the top, and replace the placeholder values with your real IDs.'),
         React.createElement('li',null,'Save and re-upload the file. Emails will now send automatically.'))),
 
-    /* Supabase Storage setup instructions */
-    React.createElement('div',{style:{fontSize:17,fontWeight:600,marginBottom:14,marginTop:28}},'Supabase Storage setup (3 min — free, no card needed)'),
-    React.createElement('div',{className:'card',style:{padding:'20px',marginBottom:24}},
-      React.createElement('div',{style:{fontSize:13,color:'var(--text2)',marginBottom:12,display:'flex',alignItems:'center',gap:8}},
-        React.createElement('i',{className:'ti ti-cloud-upload',style:{fontSize:15,color:'var(--accent)'}}),
-        '500 MB storage, unlimited downloads on the free plan. No credit card ever required.'),
-      React.createElement('ol',{style:{fontSize:13,color:'var(--text2)',lineHeight:2,paddingLeft:20}},
-        React.createElement('li',null,'Go to ',React.createElement('a',{href:'https://supabase.com',target:'_blank',style:{color:'var(--accent)'}},'supabase.com'),' → ',React.createElement('strong',null,'Start your project'),' → create a free account.'),
-        React.createElement('li',null,'Create a new project. Wait ~1 min for it to provision.'),
-        React.createElement('li',null,'Go to ',React.createElement('strong',null,'Settings → API'),'. Copy your ',React.createElement('strong',null,'Project URL'),' and ',React.createElement('strong',null,'anon public'),' key.'),
-        React.createElement('li',null,'Go to ',React.createElement('strong',null,'Storage → New bucket'),'. Name it ',React.createElement('code',{style:{fontFamily:'var(--mono)',fontSize:12}},'submittals'),', tick ',React.createElement('strong',null,'"Public bucket"'),', click Create.'),
-        React.createElement('li',null,'Open this HTML file in a text editor. Near the top find the ',React.createElement('code',{style:{fontFamily:'var(--mono)',fontSize:12}},'SUPABASE_URL'),' and ',React.createElement('code',{style:{fontFamily:'var(--mono)',fontSize:12}},'SUPABASE_ANON_KEY'),' lines and paste in your values.'),
-        React.createElement('li',null,'Save and upload to GitHub. File uploads and downloads will work for everyone on the team.'))),
     resetModal&&React.createElement('div',{className:'modal-bg',onClick:()=>setResetModal(null)},
       React.createElement('div',{className:'modal',onClick:e=>e.stopPropagation()},
         React.createElement('div',{style:{fontSize:16,fontWeight:600,marginBottom:4}},'Reset password'),
-        React.createElement('div',{style:{fontSize:13,color:'var(--text2)',marginBottom:18}},'Setting new password for ',React.createElement('strong',null,resetModal.name)),
-        React.createElement('div',{className:'sg2'},
-          React.createElement('label',null,'New password (min. 6 characters)'),
-          React.createElement('input',{value:newPass,onChange:e=>setNewPass(e.target.value),type:'password',placeholder:'New password',
-            onKeyDown:e=>e.key==='Enter'&&handleResetPass()})),
+        React.createElement('div',{style:{fontSize:13,color:'var(--text2)',marginBottom:18}},'Email a password reset link to ',React.createElement('strong',null,resetModal.email),'. They choose their own new password; admins never see it.'),
         React.createElement('div',{style:{display:'flex',gap:10,marginTop:18,justifyContent:'flex-end'}},
           React.createElement('button',{onClick:()=>setResetModal(null)},'Cancel'),
-          React.createElement('button',{className:'pri',onClick:handleResetPass},'Reset password')))),
+          React.createElement('button',{className:'pri',onClick:handleResetPass},'Send reset link')))),
 
     /* Confirm delete user */
     confirmDel&&React.createElement('div',{className:'modal-bg',onClick:()=>setConfirmDel(null)},
@@ -2484,8 +2832,8 @@ function ProfileModal({user,onClose,onUpdate}){
     if(file.size>5*1024*1024){toast('Image must be under 5 MB.','error');return;}
     setUploadingPhoto(true);
     try{
-      const att=await uploadToSupabase(file,()=>{});
-      if(att&&att.url){ setPhoto(att.url); await saveAvatar(att.url); }
+      const dataUrl=await imageToDataUrl(file,160);
+      if(dataUrl){ setPhoto(dataUrl); await saveAvatar(dataUrl); }
       else toast('Upload failed.','error');
     }catch(e){ toast('Upload failed.','error'); }
     setUploadingPhoto(false);
@@ -2494,40 +2842,24 @@ function ProfileModal({user,onClose,onUpdate}){
   const useGenerated=async()=>{ setPhoto(null); await saveAvatar(''); };
 
   const saveEmail=async()=>{
-    setErr('');
-    const e=newEmail.trim().toLowerCase();
-    if(!e)return setErr('Email cannot be empty.');
-    if(e===user.email){onClose();return;}
-    if(!curPass)return setErr('Enter your current password to confirm.');
-    if(user.isAdmin){toast('Admin email cannot be changed.','error');return;}
-    const all=await fbGetUsers();
-    const rec=all[user.email];
-    if(!rec)return setErr('Account not found.');
-    if(rec.passHash!==btoa(unescape(encodeURIComponent(curPass))))return setErr('Current password is incorrect.');
-    if(all[e]&&e!==user.email)return setErr('That email is already in use.');
-    const updated={...rec,email:e};
-    delete all[user.email];
-    all[e]=updated;
-    await fbSetUsers(all);
-    onUpdate(updated);
-    toast('Email updated.','success');
-    onClose();
+    /* Your sign-in email is your identity in Firebase; changing it needs an admin. */
+    setErr('To change your sign-in email, ask an ESA admin: create an account with the new email and they will move your profile to it.');
   };
 
   const savePass=async()=>{
     setErr('');
     if(!curPass)return setErr('Enter your current password.');
-    if(newPass.length<6)return setErr('New password must be at least 6 characters.');
+    if(newPass.length<8)return setErr('New password must be at least 8 characters.');
     if(newPass!==newPass2)return setErr('New passwords do not match.');
-    if(user.isAdmin){toast('Admin password cannot be changed here.','error');return;}
-    const all=await fbGetUsers();
-    const rec=all[user.email];
-    if(!rec)return setErr('Account not found.');
-    if(rec.passHash!==btoa(unescape(encodeURIComponent(curPass))))return setErr('Current password is incorrect.');
-    all[user.email]={...rec,passHash:btoa(unescape(encodeURIComponent(newPass)))};
-    await fbSetUsers(all);
-    toast('Password updated.','success');
-    onClose();
+    const fu=auth.currentUser;
+    if(!fu)return setErr('You are signed out. Sign in again.');
+    try{
+      const cred=firebase.auth.EmailAuthProvider.credential(fu.email,curPass);
+      await fu.reauthenticateWithCredential(cred);
+      await fu.updatePassword(newPass);
+      toast('Password updated.','success');
+      onClose();
+    }catch(x){ setErr(authErrMsg(x)); }
   };
 
   const tabBtn=(id,label)=>React.createElement('button',{
@@ -2544,7 +2876,7 @@ function ProfileModal({user,onClose,onUpdate}){
           React.createElement('div',{style:{fontSize:16,fontWeight:600}},'My Profile'),
           React.createElement('div',{style:{fontSize:12,color:'var(--text3)',marginTop:2}},user.name+' · '+user.company)),
         React.createElement('button',{className:'ghost',onClick:onClose,style:{fontSize:18,padding:'2px 8px',color:'var(--text3)'}},'✕')),
-      React.createElement('div',{style:{display:'flex',gap:4,marginBottom:20,background:'var(--bg)',borderRadius:'var(--r)',padding:4}},
+      React.createElement('div',{className:'pill-scroll',style:{display:'flex',gap:4,marginBottom:20,background:'var(--bg)',borderRadius:'var(--r)',padding:4}},
         tabBtn('avatar','Avatar'),
         tabBtn('notify','Notifications'),
         tabBtn('email','Change Email'),
@@ -2723,11 +3055,11 @@ function ModelView({model}){
         React.createElement('i',{className:'ti ti-external-link',style:{fontSize:15}}),'Open full screen')),
     React.createElement('div',{style:{fontSize:12,color:'var(--text2)',marginBottom:14}},model.note),
     React.createElement('div',{className:'card',style:{overflow:'hidden'}},
-      React.createElement('iframe',{src:model.file,title:model.title,
+      React.createElement('iframe',{className:'model-frame',src:model.file,title:model.title,allow:'fullscreen; xr-spatial-tracking',allowFullScreen:true,
         style:{display:'block',width:'100%',height:'calc(100vh - 190px)',minHeight:480,border:0,background:'#fff'}})));
 }
 
-function Sidebar({view,setView,user,project,onSwitchProject,stats,submittals,allUsers,canReview}){
+function Sidebar({view,setView,user,project,onSwitchProject,stats,submittals,allUsers,canReview,onSwitchPortal,darkMode,setDarkMode,onProfile,onSignOut}){
   const navItems=[
     {id:'dashboard', label:'Dashboard',     icon:'ti-layout-dashboard'},
     {id:'submit',    label:'New Submittal',  icon:'ti-upload'},
@@ -2768,7 +3100,34 @@ function Sidebar({view,setView,user,project,onSwitchProject,stats,submittals,all
         fontSize:10,fontWeight:600,padding:'1px 6px',borderRadius:99,
         background:item.badgeAccent||'var(--border2)',
         color:item.badgeAccent?'#fff':'var(--text2)',
-      }},item.badge))));
+      }},item.badge))),
+    /* Phone only: things that live in the top bar on a computer */
+    React.createElement('div',{className:'drawer-extras'},
+      React.createElement('button',{className:'sidebar-item',onClick:onProfile},
+        React.createElement('i',{className:'ti ti-user-circle'}),React.createElement('span',{style:{flex:1}},'My profile')),
+      React.createElement('button',{className:'sidebar-item',onClick:onSwitchPortal},
+        React.createElement('i',{className:'ti ti-arrows-exchange'}),React.createElement('span',{style:{flex:1}},'Switch portal')),
+      React.createElement('button',{className:'sidebar-item',onClick:()=>setDarkMode(d=>!d)},
+        React.createElement('i',{className:'ti '+(darkMode?'ti-sun':'ti-moon')}),React.createElement('span',{style:{flex:1}},darkMode?'Light mode':'Dark mode')),
+      React.createElement('button',{className:'sidebar-item',onClick:onSignOut,style:{color:'var(--danger)'}},
+        React.createElement('i',{className:'ti ti-logout'}),React.createElement('span',{style:{flex:1}},'Sign out'))));
+}
+
+/* Phone bottom tab bar for the submittal portal */
+function BottomNav({view,setView,canReview,pending,hasModel}){
+  const items=[
+    {id:'dashboard',label:'Home',icon:'ti-home'},
+    {id:'log',label:'Log',icon:'ti-list-details'},
+    {id:'submit',label:'New',icon:'ti-plus',cls:'bn-new'},
+    canReview?{id:'review',label:'Review',icon:'ti-clipboard-check',badge:pending}:{id:'team',label:'Team',icon:'ti-users'},
+    hasModel?{id:'model',label:'3D Model',icon:'ti-cube'}:{id:'team',label:'Team',icon:'ti-users'},
+  ].filter((it,i,arr)=>arr.findIndex(x=>x.id===it.id)===i);
+  return React.createElement('nav',{className:'bottom-nav','aria-label':'Main'},
+    items.map(it=>React.createElement('button',{key:it.id,className:(it.cls||'')+(view===it.id?' active':''),
+      'aria-current':view===it.id?'page':undefined,onClick:()=>{setView(it.id);window.scrollTo(0,0);}},
+      React.createElement('i',{className:'ti '+it.icon}),
+      it.label,
+      it.badge>0&&React.createElement('span',{className:'bn-badge'},it.badge>99?'99+':it.badge))));
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -2996,7 +3355,8 @@ function EmailSyncView(){
     setAccount(null);setEmails([]);
   };
 
-  const handleRefresh = async()=>{
+  const handleRefresh=async()=>{
+    try{ await loadLib('xlsx'); }catch(e){ toast(e.message,'error'); return; }
     setSyncing(true);setError('');
     try{
       const token = await msGetToken();
@@ -3263,7 +3623,8 @@ function CertifiedPayrollView({user,projects,certPayrolls,onAdd,onDelete}){
   const grandGross=jobSummary.reduce((s,j)=>s+j.gross,0);
   const grandEmployees=jobSummary.reduce((s,j)=>s+j.employees,0);
 
-  const exportToExcel=()=>{
+  const exportToExcel=async()=>{
+    try{ await loadLib('xlsx'); }catch(e){ toast(e.message,'error'); return; }
     const rows=filtered.map(c=>({
       'Job':c.job,
       'Contractor':c.contractor,
@@ -3275,7 +3636,7 @@ function CertifiedPayrollView({user,projects,certPayrolls,onAdd,onDelete}){
       'Notes':c.notes||'',
       'Source':c.source==='email'?'Email Sync':'Manual',
       'File':c.attachment?c.attachment.name:'',
-      'File URL':c.attachment?(c.attachment.downloadUrl||c.attachment.url||''):'',
+      'File':c.attachment?(c.attachment.name||'Attached')+' (open in portal)':'',
       'Logged By':c.loggedBy||'',
       'Date Logged':c.dateLogged||'',
     }));
@@ -3333,7 +3694,7 @@ function CertifiedPayrollView({user,projects,certPayrolls,onAdd,onDelete}){
         React.createElement('div',{style:{fontSize:12,color:'var(--text3)',marginTop:2}},certPayrolls.length+' record'+(certPayrolls.length!==1?'s':'')+' across '+jobNames.length+' job'+(jobNames.length!==1?'s':''))),
       React.createElement('div',{style:{display:'flex',gap:8,flexWrap:'wrap'}},
         React.createElement('button',{onClick:exportToExcel,disabled:filtered.length===0,
-          style:{padding:'9px 16px',fontWeight:600,background:'#5b9bd5',color:'#fff',border:'none',borderRadius:'var(--r)',display:'inline-flex',alignItems:'center',gap:6,cursor:'pointer',opacity:filtered.length===0?.45:1}},
+          style:{padding:'9px 16px',fontWeight:600,background:'var(--accent)',color:'#fff',border:'none',borderRadius:'var(--r)',display:'inline-flex',alignItems:'center',gap:6,cursor:'pointer',opacity:filtered.length===0?.45:1}},
           React.createElement('i',{className:'ti ti-file-spreadsheet',style:{fontSize:16}}),'Export to Excel'),
         React.createElement('button',{className:'pri',onClick:()=>{setForm(blank);setModalOpen(true);},style:{padding:'9px 16px'}},
           React.createElement('i',{className:'ti ti-plus',style:{fontSize:15}}),'Log Certified Payroll'))),
@@ -3475,6 +3836,7 @@ function FinanceEmailSyncView({projects,onLogEmails}){
     toast('Logged to Certified Payroll.','success');
   };
   const logAll=async()=>{
+    try{ await loadLib('xlsx'); }catch(e){ toast(e.message,'error'); return; }
     const toLog=visible.filter(e=>!logged[e.id]);
     if(!toLog.length){toast('All visible emails are already logged.','');return;}
     await onLogEmails(toLog.map(e=>emailToEntry(e,account?.username||'Email Sync')));
@@ -3647,7 +4009,7 @@ function ComplianceCell({item,value,canEdit,onChange,onUpload,onOpenLog}){
           ok?'Received':'Not received'),
     React.createElement('div',{style:{marginTop:6,display:'flex',alignItems:'center',gap:4}},
       v.file
-        ? React.createElement('a',{href:v.file.url,target:'_blank',rel:'noreferrer',style:{fontSize:10,color:'var(--accent)',display:'inline-flex',alignItems:'center',gap:3,textDecoration:'none',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:'100%'}},
+        ? React.createElement('a',{href:'#',onClick:function(e){e.preventDefault();e.stopPropagation();openAttachment(v.file,false);},style:{fontSize:10,color:'var(--accent)',display:'inline-flex',alignItems:'center',gap:3,textDecoration:'none',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:'100%'}},
             React.createElement('i',{className:'ti ti-paperclip',style:{fontSize:11,flexShrink:0}}),
             React.createElement('span',{style:{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},v.file.name))
         : React.createElement('span',{style:{fontSize:10,color:'var(--text3)'}},'No file'),
@@ -3785,7 +4147,7 @@ function SubcontractorTrackerView({user,jobs,subcontracts,onSaveJobs,onSaveSubs,
                       React.createElement('div',{style:{fontSize:10,fontWeight:700,color:'var(--accent)',textTransform:'uppercase',letterSpacing:'.05em',marginBottom:2,display:'flex',alignItems:'center',gap:4}},
                         React.createElement('i',{className:'ti ti-message-2',style:{fontSize:11}}),'Note'),
                       React.createElement('div',{style:{fontSize:12,color:'var(--text2)'}},h.comments)),
-                    h.file&&React.createElement('a',{href:h.file.url,target:'_blank',rel:'noreferrer',
+                    h.file&&React.createElement('a',{href:'#',onClick:function(e){e.preventDefault();e.stopPropagation();openAttachment(h.file,false);},
                       style:{fontSize:12,color:'var(--accent)',display:'inline-flex',alignItems:'center',gap:4,textDecoration:'none',marginTop:6,padding:'4px 10px',border:'1px solid var(--accent)',borderRadius:'var(--r)'}},
                       React.createElement('i',{className:'ti ti-paperclip',style:{fontSize:12}}),
                       React.createElement('span',{style:{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:280}},h.file.name),
@@ -3883,9 +4245,9 @@ function SubcontractorTrackerView({user,jobs,subcontracts,onSaveJobs,onSaveSubs,
       React.createElement('button',{className:'pri',onClick:function(){setJobForm({jobNo:'',jobName:'',pm:''});setShowJobModal(true);}},
         React.createElement('i',{className:'ti ti-plus',style:{fontSize:14}}),' Add Job')),
 
-    React.createElement('div',{style:{display:'flex',gap:18,alignItems:'flex-start'}},
+    React.createElement('div',{className:'md-split','data-sel':selectedJob?'1':'0',style:{display:'flex',gap:18,alignItems:'flex-start'}},
       /* Job list (left) */
-      React.createElement('div',{style:{width:280,flexShrink:0}},
+      React.createElement('div',{className:'md-list',style:{width:280,flexShrink:0}},
         React.createElement('input',{value:search,onChange:function(e){setSearch(e.target.value);},placeholder:'Search jobs…',style:{width:'100%',boxSizing:'border-box',marginBottom:10}}),
         React.createElement('div',{style:{display:'flex',flexDirection:'column',gap:6,maxHeight:560,overflowY:'auto'}},
           visibleJobs.length===0
@@ -3907,7 +4269,10 @@ function SubcontractorTrackerView({user,jobs,subcontracts,onSaveJobs,onSaveSubs,
             }))),
 
       /* Job detail (right) */
-      React.createElement('div',{style:{flex:1,minWidth:0}},
+      React.createElement('div',{className:'md-detail',style:{flex:1,minWidth:0}},
+        selectedJob&&React.createElement('button',{className:'ghost mobile-only',onClick:function(){setSelectedJobId(null);},
+          style:{marginBottom:10,paddingLeft:4,color:'var(--accent)',fontWeight:600}},
+          React.createElement('i',{className:'ti ti-chevron-left',style:{fontSize:18}}),'All jobs'),
         !selectedJob
           ?React.createElement('div',{className:'card',style:{padding:'60px',textAlign:'center',color:'var(--text3)',fontSize:13}},
               React.createElement('i',{className:'ti ti-click',style:{fontSize:34,display:'block',marginBottom:10}}),
@@ -4031,7 +4396,7 @@ function SubmitDocumentsView({user,jobs,submissions,subcontracts,onAdd,onDelete,
     React.createElement('div',{className:'card',style:{padding:20,marginBottom:20}},
       React.createElement('div',{style:{fontSize:14,fontWeight:600,marginBottom:14,display:'flex',alignItems:'center',gap:7}},
         React.createElement('i',{className:'ti ti-upload',style:{fontSize:16,color:'var(--accent)'}}),'New Submission'),
-      React.createElement('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:14}},
+      React.createElement('div',{className:'form-2col',style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:14}},
         React.createElement('div',null,
           React.createElement('label',{style:{fontSize:12,fontWeight:600,display:'block',marginBottom:5}},'Job *'),
           React.createElement('select',{value:form.jobId,onChange:function(e){setForm(Object.assign({},form,{jobId:e.target.value,subId:''}));},style:{width:'100%'}},
@@ -4097,7 +4462,7 @@ function SubmitDocumentsView({user,jobs,submissions,subcontracts,onAdd,onDelete,
                   React.createElement('td',{style:{fontSize:12,color:'var(--text2)',maxWidth:220}},s.comments||React.createElement('span',{style:{color:'var(--text3)'}},'—')),
                   React.createElement('td',null,
                     s.file
-                      ?React.createElement('a',{href:s.file.url,target:'_blank',rel:'noreferrer',style:{fontSize:12,color:'var(--accent)',display:'inline-flex',alignItems:'center',gap:4,textDecoration:'none',maxWidth:160,overflow:'hidden'}},
+                      ?React.createElement('a',{href:'#',onClick:function(e){e.preventDefault();e.stopPropagation();openAttachment(s.file,false);},style:{fontSize:12,color:'var(--accent)',display:'inline-flex',alignItems:'center',gap:4,textDecoration:'none',maxWidth:160,overflow:'hidden'}},
                           React.createElement('i',{className:'ti ti-paperclip',style:{fontSize:12,flexShrink:0}}),
                           React.createElement('span',{style:{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},s.file.name))
                       :React.createElement('span',{style:{fontSize:11,color:'var(--text3)'}},'—')),
@@ -4231,33 +4596,33 @@ function FinancePortal({user,onSwitchPortal,onSignOut,darkMode,setDarkMode,onPro
     /* Header */
     React.createElement('div',{className:'app-header',style:{background:'var(--surface)',borderBottom:'1px solid var(--border)',padding:'0 20px',display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,boxShadow:'0 1px 0 rgba(0,0,0,.04)',height:56,position:'sticky',top:0,zIndex:100}},
       React.createElement('div',{style:{display:'flex',alignItems:'center',gap:12}},
-        React.createElement('img',{src:ESA_LOGO,alt:'ESA Construction',style:{height:36,width:'auto',objectFit:'contain',display:'block'}}),
-        React.createElement('span',{className:'badge',style:{background:'#1a44a8',color:'#fff',fontWeight:600}},
-          React.createElement('i',{className:'ti ti-cash-banknote',style:{fontSize:13}}),' Finance Portal')),
+        React.createElement('img',{className:'hdr-logo',src:ESA_LOGO,alt:'ESA Construction',style:{height:36,width:'auto',objectFit:'contain',display:'block'}}),
+        React.createElement('span',{className:'badge hdr-badge',title:'Finance Portal',style:{background:'#1a44a8',color:'#fff',fontWeight:600}},
+          React.createElement('i',{className:'ti ti-cash-banknote',style:{fontSize:13}}),React.createElement('span',{className:'hdr-label'},' Finance Portal'))),
       React.createElement('div',{style:{display:'flex',alignItems:'center',gap:8}},
-        React.createElement('button',{onClick:onSwitchPortal,title:'Switch portal',
+        React.createElement('button',{className:'hdr-icon-btn',onClick:onSwitchPortal,title:'Switch portal','aria-label':'Switch portal',
           style:{display:'inline-flex',alignItems:'center',gap:7,padding:'9px 18px',borderRadius:10,fontSize:14,fontWeight:600,cursor:'pointer',
             background:'#1a44a8',color:'#fff',border:'none',boxShadow:'0 2px 8px rgba(26,68,168,.3)',transition:'background .15s,box-shadow .15s'},
           onMouseEnter:e=>{e.currentTarget.style.background='#15378a';e.currentTarget.style.boxShadow='0 3px 12px rgba(26,68,168,.4)';},
           onMouseLeave:e=>{e.currentTarget.style.background='#1a44a8';e.currentTarget.style.boxShadow='0 2px 8px rgba(26,68,168,.3)';}},
-          React.createElement('i',{className:'ti ti-arrows-exchange',style:{fontSize:16}}),' Switch Portal'),
-        React.createElement('button',{onClick:()=>setDarkMode(d=>!d),
+          React.createElement('i',{className:'ti ti-arrows-exchange',style:{fontSize:16}}),React.createElement('span',{className:'hdr-label'},' Switch Portal')),
+        React.createElement('button',{className:'hdr-icon-btn',onClick:()=>setDarkMode(d=>!d),'aria-label':darkMode?'Light mode':'Dark mode',
           style:{display:'inline-flex',alignItems:'center',gap:6,padding:'5px 11px',borderRadius:99,fontSize:12,fontWeight:500,cursor:'pointer',border:'1px solid var(--border2)',background:darkMode?'#1c1f2a':'#f0ede6',color:darkMode?'#e6e4dc':'#18170f'}},
-          React.createElement('i',{className:'ti '+(darkMode?'ti-sun':'ti-moon'),style:{fontSize:13}}),darkMode?'Light':'Dark'),
-        React.createElement('button',{className:'ghost',onClick:onProfile,style:{display:'flex',alignItems:'center',gap:8,padding:'4px 10px',borderRadius:'var(--r)',cursor:'pointer',border:'1px solid transparent'}},
-          React.createElement(Avatar,{name:user.name,size:44,isAdmin:user.isAdmin,user:user}),
+          React.createElement('i',{className:'ti '+(darkMode?'ti-sun':'ti-moon'),style:{fontSize:13}}),React.createElement('span',{className:'hdr-label'},darkMode?'Light':'Dark')),
+        React.createElement('button',{className:'ghost hdr-avatar',onClick:onProfile,'aria-label':'My profile',style:{display:'flex',alignItems:'center',gap:8,padding:'4px 10px',borderRadius:'var(--r)',cursor:'pointer',border:'1px solid transparent'}},
+          React.createElement(Avatar,{name:user.name,size:40,isAdmin:user.isAdmin,user:user}),
           React.createElement('div',{className:'hdr-user-meta',style:{textAlign:'right'}},
             React.createElement('div',{style:{fontSize:12,fontWeight:500}},user.name),
             React.createElement('div',{style:{fontSize:10,color:'var(--text3)'}},user.company))),
-        React.createElement('button',{className:'ghost',onClick:onSignOut,style:{fontSize:12,padding:'5px 10px',color:'var(--text2)',borderRadius:'var(--r)'}},
-          React.createElement('i',{className:'ti ti-logout',style:{fontSize:13}}),' Sign out'))),
+        React.createElement('button',{className:'ghost hdr-icon-btn',onClick:onSignOut,'aria-label':'Sign out',title:'Sign out',style:{fontSize:12,padding:'5px 10px',color:'var(--text2)',borderRadius:'var(--r)'}},
+          React.createElement('i',{className:'ti ti-logout',style:{fontSize:13}}),React.createElement('span',{className:'hdr-label'},' Sign out')))),
     /* Tab bar */
-    React.createElement('div',{style:{background:'var(--surface)',borderBottom:'1px solid var(--border)',padding:'12px 20px',display:'flex',gap:6}},
+    React.createElement('div',{className:'finance-tabs',style:{background:'var(--surface)',borderBottom:'1px solid var(--border)',padding:'12px 20px',display:'flex',gap:6}},
       React.createElement('div',{style:{display:'inline-flex',gap:6,padding:5,background:'var(--surface2)',borderRadius:13,border:'1px solid var(--border)'}},
         tabBtn('submit','ti-file-upload',user.role==='Subcontractor'?'Submit Documents':'Submissions'),
         user.role!=='Subcontractor'&&tabBtn('subs','ti-clipboard-list','Compliance Tracker'))),
     /* Body */
-    React.createElement('div',{style:{padding:28,maxWidth:1300}},
+    React.createElement('div',{className:'finance-body',style:{padding:28,maxWidth:1300}},
       loading
         ?React.createElement('div',{style:{textAlign:'center',padding:'60px',color:'var(--text3)',fontSize:13}},
             React.createElement('i',{className:'ti ti-loader',style:{fontSize:32,display:'block',marginBottom:10,animation:'spin .8s linear infinite'}}),'Loading finance data\u2026')
@@ -4270,11 +4635,12 @@ function FinancePortal({user,onSwitchPortal,onSignOut,darkMode,setDarkMode,onPro
    MAIN APP
    ══════════════════════════════════════════════════════════════════ */
 function App(){
-  /* Restore an unexpired session (8-hour login) so a refresh doesn't sign you out */
-  const _sess=(()=>{ const s=LS.get('ep_session'); if(s&&s.exp&&s.exp>Date.now())return s; LS.set('ep_session',null); return null; })();
-  const [user,setUser]=useState(_sess?_sess.user:null);
-  const sessionExpRef=useRef(_sess?_sess.exp:null);
-  const [selectedProject,setSelectedProject]=useState(_sess?(_sess.project||null):null);
+  /* Remember which portal/project you were on. WHO you are comes from Firebase
+     Authentication, and your role/admin rights from ep_access (set by admins). */
+  const _nav=LS.get('ep_nav')||{};
+  const [fbUser,setFbUser]=useState(undefined); /* undefined = still checking */
+  const [user,setUser]=useState(null);
+  const [selectedProject,setSelectedProject]=useState(_nav.project||null);
   const [submittals,setSubmittals]=useState([]);
   const [allUsers,setAllUsers]=useState([]);
   const [view,setView]=useState('dashboard');
@@ -4290,27 +4656,46 @@ function App(){
   /* reflect drawer state on <body> for CSS, and close drawer on view change */
   useEffect(()=>{ document.body.setAttribute('data-drawer',drawerOpen?'open':'closed'); },[drawerOpen]);
   useEffect(()=>{ setDrawerOpen(false); },[view,selectedProject]);
-  const [portal,setPortal]=useState(_sess?(_sess.portal||null):null);
+  const [portal,setPortal]=useState(_nav.portal||null);
 
   useEffect(()=>{
     document.documentElement.setAttribute('data-theme',darkMode?'dark':'');
     LS.set('ep_dark',darkMode);
   },[darkMode]);
 
-  /* Persist the login session for 8 hours. The expiry is fixed at sign-in and
-     is NOT extended on refresh, so the session genuinely lasts 8 hours. */
+  /* Remember portal/project only (no user data in the browser) */
   useEffect(()=>{
-    if(user){
-      let exp=sessionExpRef.current;
-      if(!exp||exp<Date.now())exp=Date.now()+8*60*60*1000;
-      sessionExpRef.current=exp;
-      const {passHash,...safeUser}=user;
-      LS.set('ep_session',{user:safeUser,portal,project:selectedProject,exp});
-    }else{
-      sessionExpRef.current=null;
-      LS.set('ep_session',null);
-    }
+    if(user) LS.set('ep_nav',{portal,project:selectedProject});
+    LS.set('ep_session',null); /* clear the old, insecure session if present */
   },[user,portal,selectedProject]);
+
+  /* Firebase sign-in state → app user = profile (ep_users) + server-side access record (ep_access) */
+  const resolveUser=useCallback(async fu=>{
+    if(!fu){ setUser(null); setFbUser(null); return; }
+    try{
+      /* Admin approval (ep_access) is what grants access. Existing users were moved over
+         already approved; new users verify their email, then wait for approval. */
+      const access=await fbGetAccess(fu.uid);
+      if(!access||access.approved!==true){ setUser(null); setFbUser(fu); return; }
+      const email=(fu.email||'').toLowerCase();
+      const users=await fbGetUsers();
+      const profile=users[email]||{id:'u_'+fu.uid,name:email,company:'',email};
+      const {passHash,...safe}=profile;
+      setUser({...safe,uid:fu.uid,email,
+        role:access.role||profile.role,
+        subRole:(access.subRole!==undefined?access.subRole:(profile.subRole||'')),
+        isAdmin:access.isAdmin===true});
+      setFbUser(fu);
+    }catch(e){ console.error(e); setUser(null); setFbUser(fu); }
+  },[]);
+  useEffect(()=>auth.onAuthStateChanged(fu=>{ resolveUser(fu); }),[resolveUser]);
+  const recheckAccess=useCallback(async()=>{
+    const fu=auth.currentUser;
+    if(fu){ await fu.reload(); await resolveUser(auth.currentUser); }
+  },[resolveUser]);
+  const signOut=useCallback(()=>{
+    auth.signOut(); setUser(null); setPortal(null); setSelectedProject(null); LS.set('ep_nav',null);
+  },[]);
 
   const load=useCallback(async()=>{
     const [subs,u]=await Promise.all([fbGetSubmittals(),fbGetUsers()]);
@@ -4400,7 +4785,7 @@ function App(){
     /* notify submitter of outcome */
     const submitter=allUsers.find(u=>u.id===s?.submittedById);
     if(submitter?.email&&emailJsReady()&&s){
-      const reviewFileUrl=s.reviewAttachment?(s.reviewAttachment.downloadUrl||s.reviewAttachment.url||''):'';
+      const reviewFileUrl=s.reviewAttachment?'(sign in to the portal to open it)':'';
       await sendEmail(submitter.email,submitter.name,
         '[Submittal '+status+'] #'+s.no+' – '+s.sectionTitle,
         'Hi '+submitter.name+',\n\nYour submittal has been reviewed:\n\n'+
@@ -4426,13 +4811,16 @@ function App(){
     toast('Review saved.','success');
   };
 
-  if(!user)return React.createElement(AuthScreen,{onAuth:setUser});
+  if(fbUser===undefined)return React.createElement('div',{style:{textAlign:'center',padding:'120px 20px',color:'var(--text3)',fontSize:13}},
+    React.createElement('i',{className:'ti ti-loader',style:{fontSize:32,display:'block',marginBottom:10,animation:'spin .8s linear infinite'}}),'Loading…');
+  if(!fbUser)return React.createElement(AuthScreen);
+  if(!user)return React.createElement(PendingScreen,{fbUser,onRecheck:recheckAccess});
   if(!portal)return React.createElement(PortalSelectScreen,{user,onSelect:setPortal,
-    onSignOut:()=>{setUser(null);setPortal(null);setSelectedProject(null);},darkMode,setDarkMode});
+    onSignOut:signOut,darkMode,setDarkMode});
   if(portal==='finance')return React.createElement(React.Fragment,null,
     React.createElement(FinancePortal,{user,darkMode,setDarkMode,
       onSwitchPortal:()=>setPortal(null),
-      onSignOut:()=>{setUser(null);setPortal(null);setSelectedProject(null);},
+      onSignOut:signOut,
       onProfile:()=>setProfileOpen(true)}),
     profileOpen&&React.createElement(ProfileModal,{user,onClose:()=>setProfileOpen(false),onUpdate:u=>{setUser(u);load();}}));
   if(!selectedProject)return React.createElement(ProjectSelectScreen,{user,onSelect:p=>{setSelectedProject(p);setView('dashboard');}});
@@ -4460,19 +4848,25 @@ function App(){
     /* Header */
     React.createElement('div',{className:'app-header',style:{background:'var(--surface)',borderBottom:'1px solid var(--border)',padding:'0 20px',display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,boxShadow:'0 1px 0 rgba(0,0,0,.04)',height:56,position:'sticky',top:0,zIndex:100}},
       React.createElement('div',{style:{display:'flex',alignItems:'center',gap:10}},
-        React.createElement('button',{className:'mobile-only',onClick:()=>setDrawerOpen(o=>!o),'aria-label':'Menu',style:{display:'none',alignItems:'center',justifyContent:'center',width:38,height:38,padding:0,borderRadius:8,border:'1px solid var(--border)',background:'var(--surface)',cursor:'pointer'}},React.createElement('i',{className:'ti ti-menu-2',style:{fontSize:20}})),
-        React.createElement('img',{src:ESA_LOGO,alt:'ESA Construction',style:{height:36,width:'auto',objectFit:'contain',display:'block'}})),
+        React.createElement('button',{className:'mobile-only',onClick:()=>setDrawerOpen(o=>!o),'aria-label':'Menu','aria-expanded':drawerOpen,style:{display:'none',alignItems:'center',justifyContent:'center',width:44,height:44,padding:0,borderRadius:12,border:'1px solid var(--border)',background:'var(--surface)',cursor:'pointer'}},React.createElement('i',{className:'ti ti-menu-2',style:{fontSize:22}})),
+        React.createElement('img',{className:'hdr-logo',src:ESA_LOGO,alt:'ESA Construction',style:{height:36,width:'auto',objectFit:'contain',display:'block'}})),
+      React.createElement('button',{className:'hdr-project',onClick:()=>setSelectedProject(null),title:'Switch project'},
+        React.createElement('i',{style:{width:8,height:8,borderRadius:'50%',background:selectedProject.color||'var(--accent)',flexShrink:0}}),
+        React.createElement('span',null,selectedProject.name),
+        React.createElement('i',{className:'ti ti-chevron-down',style:{fontSize:14,color:'var(--text3)',flexShrink:0}})),
       React.createElement('div',{style:{display:'flex',alignItems:'center',gap:8}},
         React.createElement('button',{
+          className:'hdr-icon-btn desktop-only',
           onClick:()=>setPortal(null),
-          title:'Switch portal',
+          title:'Switch portal','aria-label':'Switch portal',
           style:{display:'inline-flex',alignItems:'center',gap:7,padding:'9px 18px',borderRadius:10,fontSize:14,fontWeight:600,
-            cursor:'pointer',background:'#5b9bd5',color:'#fff',border:'none',boxShadow:'0 2px 8px rgba(91,155,213,.3)',transition:'background .15s,box-shadow .15s'},
-          onMouseEnter:e=>{e.currentTarget.style.background='#4a87c0';e.currentTarget.style.boxShadow='0 3px 12px rgba(91,155,213,.4)';},
-          onMouseLeave:e=>{e.currentTarget.style.background='#5b9bd5';e.currentTarget.style.boxShadow='0 2px 8px rgba(91,155,213,.3)';}},
+            cursor:'pointer',background:'var(--accent)',color:'#fff',border:'none',boxShadow:'0 2px 8px rgba(47,115,184,.3)',transition:'background .15s,box-shadow .15s'},
+          onMouseEnter:e=>{e.currentTarget.style.background='var(--accent-h)';e.currentTarget.style.boxShadow='0 3px 12px rgba(47,115,184,.4)';},
+          onMouseLeave:e=>{e.currentTarget.style.background='var(--accent)';e.currentTarget.style.boxShadow='0 2px 8px rgba(47,115,184,.3)';}},
           React.createElement('i',{className:'ti ti-arrows-exchange',style:{fontSize:16}}),
-          'Switch Portal'),
+          React.createElement('span',{className:'hdr-label'},'Switch Portal')),
         React.createElement('button',{
+          className:'desktop-only',
           onClick:()=>setDarkMode(d=>!d),
           title:darkMode?'Switch to light mode':'Switch to dark mode',
           style:{display:'inline-flex',alignItems:'center',gap:6,padding:'5px 11px',borderRadius:99,fontSize:12,fontWeight:500,
@@ -4480,14 +4874,14 @@ function App(){
             background:darkMode?'#1c1f2a':'#f0ede6',color:darkMode?'#e6e4dc':'#18170f',transition:'background .2s,color .2s'}},
           React.createElement('i',{className:'ti '+(darkMode?'ti-sun':'ti-moon'),style:{fontSize:13}}),
           darkMode?'Light':'Dark'),
-        React.createElement('button',{className:'ghost',onClick:()=>setProfileOpen(true),
+        React.createElement('button',{className:'ghost hdr-avatar',onClick:()=>setProfileOpen(true),'aria-label':'My profile',
           style:{display:'flex',alignItems:'center',gap:8,padding:'4px 10px',borderRadius:'var(--r)',cursor:'pointer',border:'1px solid transparent'}},
-          React.createElement(Avatar,{name:user.name,size:44,isAdmin:user.isAdmin,user:user}),
+          React.createElement(Avatar,{name:user.name,size:40,isAdmin:user.isAdmin,user:user}),
           React.createElement('div',{className:'hdr-user-meta',style:{textAlign:'right'}},
             React.createElement('div',{style:{fontSize:12,fontWeight:500}},user.name,
               user.isAdmin&&React.createElement('span',{className:'badge badge-admin',style:{marginLeft:6,fontSize:9}},'Admin')),
             React.createElement('div',{style:{fontSize:10,color:'var(--text3)'}},user.company))),
-        React.createElement('button',{className:'ghost',onClick:()=>{setUser(null);setPortal(null);setSelectedProject(null);},style:{fontSize:12,padding:'5px 10px',color:'var(--text2)',borderRadius:'var(--r)'}},
+        React.createElement('button',{className:'ghost desktop-only',onClick:signOut,style:{fontSize:12,padding:'5px 10px',color:'var(--text2)',borderRadius:'var(--r)'}},
           React.createElement('i',{className:'ti ti-logout',style:{fontSize:13}}), ' Sign out'))),
     /* Body: sidebar + content */
     React.createElement('div',{style:{display:'flex',minHeight:'calc(100vh - 56px)'}},
@@ -4496,7 +4890,9 @@ function App(){
       /* Sidebar */
       React.createElement(Sidebar,{view,setView,user,project:selectedProject,
         onSwitchProject:()=>setSelectedProject(null),
-        stats,submittals:projectSubmittals,allUsers,canReview}),
+        stats,submittals:projectSubmittals,allUsers,canReview,
+        onSwitchPortal:()=>{setDrawerOpen(false);setPortal(null);},darkMode,setDarkMode,
+        onProfile:()=>{setDrawerOpen(false);setProfileOpen(true);},onSignOut:signOut}),
       /* Main content */
       React.createElement('div',{className:'content-area'},
         view==='dashboard'&&React.createElement(Dashboard,{stats,submittals:projectSubmittals,setView}),
@@ -4510,6 +4906,8 @@ function App(){
         view==='model'&&projectModel(selectedProject)&&React.createElement(ModelView,{model:projectModel(selectedProject)}),
         view==='team'&&React.createElement(TeamView,{allUsers,currentUser:user,currentProject:selectedProject}),
         view==='admin'&&user.isAdmin&&React.createElement(AdminPanel,{submittals,onSaveSubmittals:save}))),
+    /* Phone bottom tab bar */
+    React.createElement(BottomNav,{view,setView,canReview,pending:stats.pending,hasModel:!!projectModel(selectedProject)}),
     /* Profile modal */
     profileOpen&&React.createElement(ProfileModal,{user,onClose:()=>setProfileOpen(false),onUpdate:u=>{setUser(u);load();}}));
 }
