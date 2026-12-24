@@ -384,7 +384,7 @@ float pat(float t,vec3 w,vec3 n){vec3 m=abs(n);float r=1.;
   function place() {
     const h = S.walk ? half() : C.flat ? FLAT : half(), u = dirOf(C.az, C.el), dd = C.flat && !S.walk ? C.d * Math.tan(half()) / Math.tan(FLAT) : C.d;
     const eye = S.walk ? C.eye : G.add(C.T, u, dd), to = S.walk ? G.add(C.eye, u, -1) : C.T;
-    camera.fov = 2 * h / D2R; camera.aspect = W / H; camera.near = S.walk ? .12 : C.flat ? Math.max(1, dd - 1500) : Math.max(.08, C.d * .008); camera.far = S.walk ? 1800 : C.flat ? dd + 1500 : C.d + 2600;
+    camera.fov = 2 * h / D2R; camera.aspect = W / H; camera.near = S.walk ? .12 : C.flat ? Math.max(Math.min(1, dd * .04), dd - 1500) : Math.max(.08, C.d * .008); camera.far = S.walk ? 1800 : C.flat ? dd + 1500 : C.d + 2600;
     camera.position.set(...eye); camera.up.set(-Math.sin(C.el) * Math.cos(C.az), -Math.sin(C.el) * Math.sin(C.az), Math.cos(C.el)); camera.lookAt(...to); if (cov || covX) camera.setViewOffset(W, H, -covX / 2, cov / 2, W, H); else if (camera.view) camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); U.uPf.value = 2 * Math.tan(h) / H;
   }
   let covX = 0, cov = 0; /* px of the stage hidden behind a bottom sheet; the picture slides up by half of it */
@@ -401,7 +401,8 @@ float pat(float t,vec3 w,vec3 n){vec3 m=abs(n);float r=1.;
     left: 24, //                            the finger left over after a pinch does nothing until it has moved this far
     notch: .0013, pad: .001, ctrl: .01, //  zoom per wheel unit: mouse wheel, trackpad scroll, trackpad pinch
     burst: .07, queue: .5, //               most wheel zoom taken per 1/60 second, and most that can be waiting
-    close: 1.5, far: 2.5, //                closer than this many feet zoom goes at a steady pace, so it can pass through a wall; furthest = this many site sizes
+    close: 1.5, flat: .12, far: 8, //       closer than this many feet (3D, flat views) zoom goes at a steady pace and passes through; furthest out = this many site sizes
+    push: 1.8, pushMax: .04, //             zooming on and on near a surface gets faster by this much, up to this share of the building's size
     deep: 2.5, //                           fingers on something this many times further away than the middle of the picture stop getting faster 1:1
     joyDead: .14, joyEase: .1, walk: 9 //   dead centre of the walking circle, start and stop time, feet per second
   };
@@ -429,12 +430,12 @@ float pat(float t,vec3 w,vec3 n){vec3 m=abs(n);float r=1.;
   }
   function resize() { const r = $('stage').getBoundingClientRect(); if (!r.width || !r.height) return; W = Math.round(r.width); H = Math.round(r.height); setDpr(); dpr = Math.min(devicePixelRatio || 1, 2); ov.width = W * dpr; ov.height = H * dpr; draw(); }
   const near = (a, b) => b + Math.round((a - b) / (2 * Math.PI)) * 2 * Math.PI;
-  function fly(n) { halt(); if (g) g = { m: 'off' }; C.hf = n.hf || 0; n = Object.assign({ T: C.T, az: C.az, el: C.el, d: C.d }, n); n.az = near(C.az, n.az); if (S.walk) endWalk(true); if (calm) { Object.assign(C, n); draw(); return; } anim = { t: performance.now(), ms: 520, a: { T: C.T.slice(), az: C.az, el: C.el, d: C.d }, b: n }; moving(); }
+  function fly(n) { halt(); push = 0; if (g) g = { m: 'off' }; C.hf = n.hf || 0; n = Object.assign({ T: C.T, az: C.az, el: C.el, d: C.d }, n); n.az = near(C.az, n.az); if (S.walk) endWalk(true); if (calm) { Object.assign(C, n); draw(); return; } anim = { t: performance.now(), ms: 520, a: { T: C.T.slice(), az: C.az, el: C.el, d: C.d }, b: n }; moving(); }
   /* world box of what is showing in the current building */
   function bounds(test) { const r = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; E.forEach((x, i) => { if (!test(x)) return; for (let k = 0; k < 3; k++) { r[k] = Math.min(r[k], BB[i * 6 + k]); r[k + 3] = Math.max(r[k + 3], BB[i * 6 + 3 + k]); } }); return r[0] > r[3] ? null : r; }
   function fitBox(r, az, e, pad) { const c = [0, 1, 2].map(k => (r[k] + r[k + 3]) / 2), rt = [-Math.sin(az), Math.cos(az), 0], u = dirOf(az, e), up = G.cross(u, rt); const t = Math.tan(half()), ky = H / (H - cov - 40) / t, kx = H / (W - covX) / t; let d = 6; for (let i = 0; i < 8; i++) { const v = [0, 1, 2].map(k => (i >> k & 1 ? r[k + 3] : r[k]) - c[k]), n = C.flat ? 0 : G.dot(v, u); d = Math.max(d, n + 1.06 * Math.max(Math.abs(G.dot(v, up)) * ky, Math.abs(G.dot(v, rt)) * kx)); } return { T: c, az, el: e, d: d * (C.flat ? pad || 1.1 : 1) }; }
   function homeBox() { const b = S.b; return b === '*' ? (M.siteBox || bounds(x => x.b.id !== 'S')) : bounds(x => x.b.id === b && !(L[x.layer] || {}).far) || bounds(() => true); }
-  function look(name) { // 3D, Top, N, S, E, W seen in the building's own directions
+  function look(name) { past(false); // 3D, Top, N, S, E, W seen in the building's own directions
     const rot = cur().place.rot * D2R, q = (cur().north || 0) * D2R, A = { '3D': [-122, 30], Top: [-90, 89.9], S: [-90, 0], N: [90, 0], E: [0, 0], W: [180, 0] }[name]; C.flat = name !== '3D'; let az = A[0] * D2R + rot + q; const box = homeBox(); if (name === 'Top') { const lw = S.b === '*' ? [1, 1] : [box[3] - box[0], box[4] - box[1]], g = cur().grid, ex = g ? [Math.max(...Object.values(g.x)), Math.max(...Object.values(g.y))] : lw; az = (W < H && ex[0] > ex[1] * 1.4 ? 180 : -90) * D2R + rot; } if (name === '3D') az = (cur().homeAz == null ? -122 : cur().homeAz) * D2R + rot; const f = fitBox(box, az, A[1] * D2R, C.flat ? 1.12 : 1); fly(f); mark(); dirMark(name);
   }
 
@@ -553,7 +554,7 @@ float pat(float t,vec3 w,vec3 n){vec3 m=abs(n);float r=1.;
   }
 
   /* ---------- touch and mouse ---------- */
-  const ptr = new Map(); let g = null, tapT = 0, tapP = null, wheelZ = 0, wheelT = 0, wheelF = 0, aimW = null;
+  const ptr = new Map(); let g = null, tapT = 0, tapP = null, wheelZ = 0, wheelT = 0, wheelF = 0, aimW = null, push = 0, pushT = 0, pushS = 0;
   const xy = e => { const r = ov.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   /* the lens: slope of the view edge, and how much further back the eye stands in the flat views */
   const lens = () => { const h = Math.tan(half()), f = Math.tan(FLAT); return C.flat ? { t: f, q: h / f } : { t: h, q: 1 }; };
@@ -565,18 +566,29 @@ float pat(float t,vec3 w,vec3 n){vec3 m=abs(n);float r=1.;
   /* distance of whatever the middle of the picture shows, kept within reason so a far hillside in a gap cannot take over */
   function middle() { const q = lens().q, h = home(), eye = G.add(C.T, dirOf(C.az, C.el), C.d * q), r = Math.max(G.len(G.sub(eye, h.c)), h.s * .15), m = depth((W + covX) / 2, (H - cov) / 2); return m > .01 ? Math.min(m, r * (C.flat ? 2 : 1.6)) : C.d > FEEL.close * 2 ? C.d * q : r; }
   /* the point of the model under a finger. Looked up once when a gesture starts, then held under the fingers by carry() */
-  function aim(x, y) { const u = dirOf(C.az, C.el), m = middle(), r = ray(x, y).d; let D = depth(x, y) || m; const lim = m * FEEL.deep; if (D > lim) D = Math.sqrt(D * lim); return { P: G.add(G.add(C.T, u, C.d * lens().q), r, -D / G.dot(r, u)), at: [x, y] }; }
+  function aim(x, y) { const u = dirOf(C.az, C.el), m = middle(), r = ray(x, y).d; let D = depth(x, y); past(!D && ahead(C, home().c) < 0 && !depth((W + covX) / 2, (H - cov) / 2)); D = D || m; const lim = m * FEEL.deep; if (D > lim) D = Math.sqrt(D * lim); if (performance.now() - pushT > 3000) push = 0; return { P: G.add(G.add(C.T, u, C.d * lens().q), r, -D / G.dot(r, u)), at: [x, y], F: Math.min(1 + push * FEEL.push, Math.max(1, home().s * FEEL.pushMax / FEEL.close)), t: performance.now() }; }
+  /* zoomed out the far side: nothing left ahead */
+  let gone = false; function past(v) { if (v === gone) return; gone = v; if (v) say('You are past the model', 'Tap 3D to bring it back, or zoom out.'); else if ($('mt').textContent === 'You are past the model') say(''); }
+  /* zoom never ends: near a surface it keeps a steady pace, goes through, and speeds up again on the other side. toZ/fromZ turn distance into zoom and back */
+  const near0 = () => C.flat ? FEEL.flat * lens().q : FEEL.close;
+  const toZ = (D, F) => D > F ? Math.log(D / F) : D > 0 ? D / F - 1 : -1 - Math.log(1 - D / F), fromZ = (w, F) => w > 0 ? F * Math.exp(w) : w > -1 ? F * (1 + w) : F * (1 - Math.exp(-1 - w));
+  const ahead = (b, P) => { const l = lens(), u = dirOf(b.az, b.el); return G.dot(G.sub(G.add(b.T, u, b.d * l.q), P), u); };
+  /* same aim, but at the spot where the point is seen from camera b */
+  function sight(A, b) { const l = lens(), { rt, up, u } = axes(b), v = G.sub(A.P, G.add(b.T, u, b.d * l.q)), k = -2 * l.t * G.dot(v, u) / H; if (k > 1e-6) A.at = [(W + covX) / 2 + G.dot(v, rt) / k, (H - cov) / 2 - G.dot(v, up) / k]; return A; }
+  function pushed(z, b, A) { if (!z) return; if (Math.sign(z) !== pushS) { push = 0; pushS = Math.sign(z); } if (ahead(b, A.P) < near0() * A.F * 1.5) push += Math.abs(z); pushT = performance.now(); }
+  /* the thing aimed at is behind us now: aim at the next one */
+  const passed = (b, A) => ahead(b, A.P) < 0 && performance.now() - A.t > 150;
   /* new T and d when the picture is scaled by 1/k and point A.P, seen at A.at from camera b, is moved to (x, y) */
   function carry(b, A, k, x, y) {
-    const l = lens(), { rt, up, u } = axes(b), F = FEEL.close, eye = G.add(b.T, u, b.d * l.q), D = G.dot(G.sub(eye, A.P), u), max = Math.max(Math.min(2400, home(1).s * FEEL.far) * l.q, D); let D2 = D, d = b.d;
-    if (k !== 1) { if (C.flat) { D2 = clamp(D * k, F * l.q, max); d = D2 / l.q; } else { const w = (D < F ? D / F - 1 : Math.log(D / F)) + Math.log(k); D2 = Math.min(w < 0 ? F * (1 + w) : F * Math.exp(w), max); d = Math.max(D2, F); } }
+    const l = lens(), { rt, up, u } = axes(b), F = near0(), eye = G.add(b.T, u, b.d * l.q), D = G.dot(G.sub(eye, A.P), u), max = Math.max(Math.min(20000, home(1).s * FEEL.far) * l.q, D); let D2 = D, d = b.d;
+    if (k !== 1) { const f = F * A.F * (k > 1 ? 2 : 1); D2 = Math.min(fromZ(toZ(D, f) + Math.log(k), f), max); d = Math.max(D2, F) / l.q; }
     const px = 2 * l.t / H, s = D2 * px, s1 = Math.max(D2, F) * px, X = A.at[0] - (W + covX) / 2, Y = (H - cov) / 2 - A.at[1], E2 = G.add(G.add(G.add(A.P, u, D2), rt, -(X * s + (x - A.at[0]) * s1)), up, -(Y * s - (y - A.at[1]) * s1));
     return { T: G.add(E2, u, -d * l.q), d };
   }
   /* turn around what is in the middle of the screen, without any jump */
   function pivot() { if (S.walk) return; const l = lens(), u = dirOf(C.az, C.el), D = Math.max(middle(), C.flat ? 0 : FEEL.close), t = G.add(C.T, u, C.d * l.q - D); C.T = t; C.d = D / l.q; C.flat = false; }
   const isPan = () => g.b === 2 || g.b === 1 || g.shift;
-  function drag(from) { halt(); g.last = g.from = from; g.m = isPan() ? 'pan' : 'turn'; if (g.m === 'turn') { pivot(); dirMark(''); } else if (!S.walk) { g.base = camNow(); g.A = aim(...from); } }
+  function drag(from) { halt(); push = 0; g.last = g.from = from; g.m = isPan() ? 'pan' : 'turn'; if (g.m === 'turn') { pivot(); dirMark(''); } else if (!S.walk) { g.base = camNow(); g.A = aim(...from); } }
   function twoStart() { const [a, b] = [...ptr.values()]; halt(); g = { m: 'two', mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], w: gap(a, b), base: camNow(), z: 0 }; if (!S.walk) g.A = aim(...g.mid); }
   /* one update per drawn frame, however many finger events came in */
   function gesture() {
@@ -589,8 +601,10 @@ float pat(float t,vec3 w,vec3 n){vec3 m=abs(n);float r=1.;
     }
     if (q.length !== 2) return; const mid = [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2], w = Math.max(30, gap(q[0], q[1]));
     if (g.m === 'two') { const dw = w - g.w, dm = gap(mid, g.mid); if (Math.max(Math.abs(dw), dm) < FEEL.two) return; g.m = dm > Math.abs(dw) ? 'slide' : 'pinch'; g.w0 = g.m === 'pinch' ? Math.max(30, g.w + Math.sign(dw) * FEEL.two) : w; g.m0 = g.m === 'slide' ? g.mid.map((v, i) => v + (mid[i] - v) * FEEL.two / dm) : mid; }
-    const L0 = Math.log(g.w0 / w), z = g.m === 'pinch' ? L0 : Math.sign(L0) * Math.max(0, Math.abs(L0) - FEEL.spread), dm = gap(mid, g.m0), s = g.m === 'slide' ? 1 : dm > FEEL.slide ? 1 - FEEL.slide / dm : 0; tau = FEEL.drag;
-    if (S.walk) { const c = want(); c.eye = G.add(c.eye, dirOf(C.az, 0), (z - g.z) * 14); g.z = z; } else Object.assign(want(), carry(g.base, g.A, Math.exp(z), g.mid[0] + (mid[0] - g.m0[0]) * s, g.mid[1] + (mid[1] - g.m0[1]) * s)); moving();
+    const L0 = Math.log(g.w0 / w), z = g.m === 'pinch' ? L0 : Math.sign(L0) * Math.max(0, Math.abs(L0) - FEEL.spread), dm = gap(mid, g.m0), s = g.m === 'slide' ? 1 : dm > FEEL.slide ? 1 - FEEL.slide / dm : 0; tau = FEEL.drag; let u0 = g.mid;
+    if (!S.walk) { pushed(z - g.z, want(), g.A); u0 = g.A.at; }
+    if (S.walk) { const c = want(); c.eye = G.add(c.eye, dirOf(C.az, 0), (z - g.z) * 14); g.z = z; } else Object.assign(want(), carry(g.base, g.A, Math.exp(z), u0[0] + (mid[0] - g.m0[0]) * s, u0[1] + (mid[1] - g.m0[1]) * s)); g.z = z; moving();
+    if (!S.walk && g.m === 'pinch' && passed(goal, g.A)) { const b = goal; g.A = sight(aim(...mid), b); g.base = { T: b.T.slice(), az: b.az, el: b.el, d: b.d, eye: b.eye.slice() }; g.w0 = w; g.m0 = mid; g.z = 0; }
   }
   ov.addEventListener('pointerdown', e => { ov.setPointerCapture(e.pointerId); const p = xy(e); ptr.set(e.pointerId, p); anim = null; halt(); if (ptr.size === 1) g = { m: 'press', p0: p, b: e.button, shift: e.shiftKey, touch: e.pointerType ? e.pointerType !== 'mouse' : coarse, t: performance.now() }; else if (ptr.size === 2) twoStart(); else g = { m: 'off' }; });
   ov.addEventListener('pointermove', e => {
@@ -604,16 +618,16 @@ float pat(float t,vec3 w,vec3 n){vec3 m=abs(n);float r=1.;
   ov.addEventListener('wheel', e => {
     e.preventDefault(); if (!e.deltaY) return; anim = null; const p = xy(e), now = performance.now(), y = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode ? H : 1);
     wheelZ = clamp(wheelZ + (e.ctrlKey ? clamp(y * FEEL.ctrl, -.2, .2) : y * (Math.abs(y) < 40 ? FEEL.pad : FEEL.notch)), -FEEL.queue, FEEL.queue);
-    if (!S.walk && (!aimW || now - wheelT > 250 || gap(p, aimW.cur) > 10)) { aimW = aim(...p); aimW.cur = p; const w = want(), l = lens(), { rt, up, u } = axes(w), v = G.sub(aimW.P, G.add(w.T, u, w.d * l.q)), s = -2 * l.t * G.dot(v, u) / H; if (s > 1e-6) aimW.at = [(W + covX) / 2 + G.dot(v, rt) / s, (H - cov) / 2 - G.dot(v, up) / s]; } wheelT = now; draw();
+    if (!S.walk && (!aimW || now - wheelT > 250 || gap(p, aimW.cur) > 10)) { aimW = sight(aim(...p), want()); aimW.cur = p; } wheelT = now; draw();
   }, { passive: false });
-  function wheelStep(t) { if (goal && wrote !== stamp()) { halt(); return; } const m = FEEL.burst * (t - wheelF > 100 ? 1 : clamp((t - wheelF) / 16.7, .5, 3)), z = clamp(wheelZ, -m, m), w = want(); wheelF = t; wheelZ -= z; if (Math.abs(wheelZ) < 1e-6) wheelZ = 0; tau = FEEL.wheel; if (S.walk) w.eye = G.add(w.eye, dirOf(C.az, 0), z * 14); else if (aimW) Object.assign(w, carry(w, aimW, Math.exp(z), ...aimW.at)); moving(); }
+  function wheelStep(t) { if (goal && wrote !== stamp()) { halt(); return; } const m = FEEL.burst * (t - wheelF > 100 ? 1 : clamp((t - wheelF) / 16.7, .5, 3)), z = clamp(wheelZ, -m, m), w = want(); wheelF = t; wheelZ -= z; if (Math.abs(wheelZ) < 1e-6) wheelZ = 0; tau = FEEL.wheel; if (S.walk) w.eye = G.add(w.eye, dirOf(C.az, 0), z * 14); else if (aimW) { pushed(z, w, aimW); Object.assign(w, carry(w, aimW, Math.exp(z), ...aimW.at)); wrote = stamp(); if (passed(w, aimW)) { const c = aimW.cur; aimW = sight(aim(...c), w); aimW.cur = c; } } moving(); }
   /* finish whatever is still under way at once (pictures and tests) */
   function settle() { if (g && g.dirty) gesture(); while (wheelZ) wheelStep(wheelF + 50); if (goal && wrote === stamp()) Object.assign(C, goal); goal = null; easeT = 0; }
   function tap(p) {
     const now = performance.now(), dbl = tapP && now - tapT < 320 && Math.hypot(p[0] - tapP[0], p[1] - tapP[1]) < 28; tapT = now; tapP = p; const pin = tags.filter(t => Math.hypot(t[0] - p[0], t[1] - p[1]) < (coarse ? 24 : 15)).pop();
     if (pin && S.tool !== 'measure') { showPin(pin[2]); return; } const h = hit(p[0], p[1]);
     if (S.tool === 'measure') { const s = grab(p[0], p[1]); if (!s) return; if (mp.length === 2) mp = []; mp.push(Object.assign(s, { px: 2 * s.h.w * Math.tan(C.flat ? FLAT : half()) / H })); tellMeasure(); draw(); return; }
-    if (dbl && h && !S.walk) { fly({ T: h.p, d: Math.max(5, Math.min(C.d, h.w) * .45) }); return; }
+    if (dbl && h && !S.walk) { fly({ T: h.p, d: Math.max(.6, Math.min(C.d, h.w) * .45) }); return; }
     if (S.b === '*' && h && E[h.i].b.id !== (M.siteId || 'S') && !dbl) { /* first tap on a building in the site view offers it */ }
     select(h ? h.i : -1, h);
   }
